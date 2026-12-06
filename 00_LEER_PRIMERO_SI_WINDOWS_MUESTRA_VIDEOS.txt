@@ -1,0 +1,35 @@
+PARKFLOW360 - GUIAS 04 A 15 - PAQUETE CON COPIAS LEGIBLES EN WINDOWS
+==================================================================
+
+IMPORTANTE: NO HAY VIDEOS EN ESTE ZIP.
+
+Los archivos .ts y .tsx de CODIGO_ACUMULADO/ son archivos de TEXTO
+que contienen codigo fuente TypeScript y React Native. Windows puede
+mostrarles iconos de video porque la extension .ts tambien significa
+MPEG Transport Stream para algunos reproductores multimedia.
+
+QUE CARPETA UTILIZAR
+--------------------
+1. CODIGO_ACUMULADO/ contiene los ARCHIVOS ORIGINALES (.ts y .tsx).
+   Estos son los que debes copiar a tu proyecto React Native/Expo.
+2. CODIGO_PARA_LEER_TXT/ contiene COPIAS de lectura de los mismos archivos,
+   con extension adicional .txt para abrir con Bloc de notas sin un video.
+   Ejemplo: CODIGO_ACUMULADO/src/models/parking.ts
+            CODIGO_PARA_LEER_TXT/src/models/parking.ts.txt
+   NO copies los .txt al proyecto, porque no son extensiones que
+   React Native pueda importar como codigo TypeScript.
+3. Antes de modificar el proyecto, lee LEEME_PRIMERO.txt y la guia Word/PDF.
+
+ABRIR LOS ORIGINALES EN WINDOWS 11
+----------------------------------
+Opcion A: Abrir la carpeta completa del proyecto desde Android Studio
+(File > Open) o Visual Studio Code (File > Open Folder); luego abrir src/.
+Opcion B: Clic derecho en archivo .ts/.tsx > Abrir con > Elegir otra
+aplicacion > Visual Studio Code, Android Studio o Bloc de notas.
+Opcion C: Explorador > Ver > Mostrar > Extensiones de nombre de archivo.
+
+NO debes cambiar la extension .ts/.tsx de los ORIGINALES a .txt o .mp4.
+El icono de video es una asociacion de Windows, no un defecto del codigo.
+
+LIMITACION: Estas copias permiten LEER los archivos; no certifican que
+las 12 guias hayan sido ejecutadas completamente en el emulador Android.

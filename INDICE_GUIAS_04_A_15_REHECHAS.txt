@@ -1,0 +1,26 @@
+PARKFLOW360 - GUIAS 04 A 15 / EDICION REVISADA
+
+INSTRUCCIONES
+1. Comenzar con el proyecto funcional de las guias 01 a 03.
+2. Abrir Guia_04/LEEME_PRIMERO.txt y su Word o PDF.
+3. Seguir todos los pasos en orden y pegar cada archivo completo donde corresponda.
+4. CODIGO_ACUMULADO representa el estado del proyecto tras finalizar esa guia.
+5. NO crear otro proyecto Expo para cada guia.
+6. Para 08 a 15 arrancar BACKEND_REFERENCIA_SPRING_BOOT y configurar las credenciales.
+7. Ejecutar TypeScript y probar manualmente en Android Studio antes de seguir.
+
+IMPORTANTE: se comprobaron sintaxis e imports relativos de los archivos TS/TSX; no se certifica ejecucion integral en un emulador Android ni despliegue productivo.
+
+CONTENIDO POR GUIA:
+Guia 04: Word, PDF (23 paginas), CODIGO_ACUMULADO (22 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 05: Word, PDF (27 paginas), CODIGO_ACUMULADO (27 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 06: Word, PDF (23 paginas), CODIGO_ACUMULADO (28 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 07: Word, PDF (21 paginas), CODIGO_ACUMULADO (32 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 08: Word, PDF (22 paginas), CODIGO_ACUMULADO (34 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 09: Word, PDF (24 paginas), CODIGO_ACUMULADO (40 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 10: Word, PDF (23 paginas), CODIGO_ACUMULADO (45 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 11: Word, PDF (24 paginas), CODIGO_ACUMULADO (49 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 12: Word, PDF (23 paginas), CODIGO_ACUMULADO (52 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 13: Word, PDF (21 paginas), CODIGO_ACUMULADO (54 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 14: Word, PDF (21 paginas), CODIGO_ACUMULADO (56 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
+Guia 15: Word, PDF (22 paginas), CODIGO_ACUMULADO (56 archivos TS/TSX), CAMBIOS.json, LEEME_PRIMERO.txt
