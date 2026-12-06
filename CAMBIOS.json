@@ -1,0 +1,7 @@
+{
+  "src/domain/validaciones.ts": "REEMPLAZAR/CREAR",
+  "src/components/VehicleForm.tsx": "REEMPLAZAR/CREAR",
+  "src/app/vehiculos/nuevo.tsx": "REEMPLAZAR/CREAR",
+  "src/app/vehiculos/index.tsx": "REEMPLAZAR/CREAR",
+  "src/app/_layout.tsx": "REEMPLAZAR/CREAR"
+}
