@@ -1,6 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 import { tokenStorage } from '../../security/tokenStorage';
-import { API_URL, apiRequest } from './apiClient';
+import { apiRequest, apiUrl, cargarApiUrl } from './apiClient';
 
 /** Respuesta de POST /api/productos/{id}/foto. */
 export type FotoSubida = { filename: string; size: number; productoId: number };
@@ -23,10 +23,11 @@ export const fotosApi = {
    * se descarga con el Bearer. Nombre único por descarga: tras reemplazarla nunca se ve la vieja.
    */
   async descargar(productoId: number): Promise<File | null> {
+    await cargarApiUrl();
     const token = await tokenStorage.leer().catch(() => null);
     const destino = new File(Paths.cache, `foto_producto_${productoId}_${Date.now()}`);
     try {
-      return await File.downloadFileAsync(`${API_URL}/productos/${productoId}/foto`, destino, {
+      return await File.downloadFileAsync(`${apiUrl()}/productos/${productoId}/foto`, destino, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         idempotent: true,
       });

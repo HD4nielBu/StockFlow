@@ -77,6 +77,11 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- Pruebas de integración contra un PostgreSQL 16 real en Docker (RNF-05).
              Las versiones las gestiona el parent de Spring Boot. -->
         <dependency>

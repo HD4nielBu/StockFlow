@@ -9,7 +9,7 @@ export default function InicioScreen() {
   const resumen = useInventarioStats();
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
-      <Text style={styles.etiqueta}>PROGRAMACIÓN APLICADA · GUÍA 11</Text>
+      <Text style={styles.etiqueta}>PROGRAMACIÓN APLICADA · INVENTARIO DE ALMACÉN</Text>
       <Text style={styles.titulo}>StockFlow Mobile</Text>
       <Text style={styles.descripcion}>
         Navegación entre pantallas con Expo Router, React Native y TypeScript.

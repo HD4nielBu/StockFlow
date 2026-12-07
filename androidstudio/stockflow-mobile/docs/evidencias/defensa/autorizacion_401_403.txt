@@ -1,0 +1,6 @@
+# Autorización por rol (STOCKFLOW_AUTH_REQUIRED=true)
+GET    /categorias sin token     -> 401 Falta el token: inicia sesión y envía Authorization: Bearer <token>
+GET    /categorias solicita1     -> 200
+DELETE /categorias/1 solicita1   -> 403 Tu rol no permite esta operación: solo ADMINISTRADOR modifica categorías y productos
+POST   /categorias solicita1     -> 403 Tu rol no permite esta operación: solo ADMINISTRADOR modifica categorías y productos
+DELETE /categorias/1 admin       -> 409 La categoría con id 1 tiene productos asociados y no se puede eliminar; desactívala con PUT (activo = false)

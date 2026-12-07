@@ -50,7 +50,8 @@ Credenciales: las de laboratorio (`StockFlow2026!`) no sirven fuera del entorno 
    `android { externalNativeBuild { cmake { buildStagingDirectory = file("C:/sfb") } } }`.
 2. `npm ci --legacy-peer-deps` y `npx expo prebuild -p android`.
 3. En `android/`: `local.properties` con `sdk.dir=C:/Users/<tú>/AppData/Local/Android/Sdk`, `JAVA_HOME` a un JDK 17+ y
-   `gradlew assembleRelease -PreactNativeArchitectures=x86_64` (añadir `arm64-v8a` para teléfonos). Unos 11 min.
+   `gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64` (arm64 = celulares reales, x86_64 = emulador; el APK de `dist/` se compila así). Unos 11–20 min.
+   Teléfono real o iPhone: configurar la URL del servidor en la pantalla Diagnóstico (ver `docs/ios-ipa.md`).
 4. Alternativa sin todo esto: `eas login` (cuenta Expo propia) y `eas build -p android --profile preview`.
 
 Para usar la app en desarrollo no hace falta compilar: `npm ci --legacy-peer-deps`, copiar `.env.example` a `.env`

@@ -1,0 +1,65 @@
+# IPA SIN FIRMAR de StockFlow Mobile, compilado en un Mac de GitHub (Windows no puede compilar iOS).
+# Uso: pestaña Actions → «IPA iOS (sin firmar)» → Run workflow → descargar el artefacto StockFlow-ipa.
+# Instalar en el iPhone desde Windows con Sideloadly + Apple ID gratuito (la app dura 7 días; ver docs/ios-ipa.md).
+name: IPA iOS (sin firmar)
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'URL de fábrica del backend (se puede cambiar luego en la app, pantalla Diagnóstico)'
+        required: false
+        default: 'http://192.168.1.50:8080/api'
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: androidstudio/stockflow-mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: androidstudio/stockflow-mobile/package-lock.json
+
+      - name: Dependencias
+        run: npm ci --legacy-peer-deps
+
+      - name: Verificación (tipos y pruebas)
+        run: |
+          npx tsc --noEmit
+          npm test
+
+      - name: Generar el proyecto nativo iOS
+        env:
+          EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
+        run: npx expo prebuild -p ios --clean
+
+      - name: Compilar sin firma
+        env:
+          EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
+          NODE_ENV: production
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/StockFlow.xcworkspace -scheme StockFlow \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 60
+
+      - name: Empaquetar el IPA (Payload/StockFlow.app)
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/StockFlow.app Payload/
+          zip -qry StockFlow.ipa Payload
+          ls -lh StockFlow.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StockFlow-ipa
+          path: androidstudio/stockflow-mobile/StockFlow.ipa
+          retention-days: 30

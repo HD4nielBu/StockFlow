@@ -4,7 +4,7 @@ import { contarPendientes } from '../../offline/cache';
 import { useAuth } from '../../state/AuthContext';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { ReturnButton } from '../../components/ReturnButton';
-import { API_URL } from '../../infra/http/apiClient';
+import { apiUrl } from '../../infra/http/apiClient';
 import { PALETTE } from '../../theme/palette';
 
 /** Ruta /remoto : área de datos persistidos, separada del laboratorio local. */
@@ -19,8 +19,13 @@ export default function AreaRemotaScreen() {
       <Text style={styles.sesion}>
         Sesión: {sesion?.usuario ?? '—'} ({sesion?.roles.join(', ') || 'sin rol'})
       </Text>
+      {sesion && !sesion.roles.includes('ADMINISTRADOR') && (
+        <Text style={styles.aviso}>
+          Tu rol solo permite CONSULTAR. Crear, editar o borrar lo rechaza el servidor (HTTP 403).
+        </Text>
+      )}
       <Text style={styles.ayuda}>
-        Estas pantallas consultan Spring Boot y PostgreSQL en {API_URL}. Son distintas de las pantallas
+        Estas pantallas consultan Spring Boot y PostgreSQL en {apiUrl()}. Son distintas de las pantallas
         locales: lo que hagas aquí sobrevive al cerrar la app.
       </Text>
       <Link href="/remoto/categorias" asChild>
@@ -59,6 +64,7 @@ export default function AreaRemotaScreen() {
 }
 
 const styles = StyleSheet.create({
+  aviso: { color: PALETTE.inactivo, fontWeight: '600', marginBottom: 8 },
   contenido: { padding: 20, paddingBottom: 40 },
   titulo: { marginTop: 8, fontSize: 23, fontWeight: '800', color: PALETTE.principal },
   ayuda: { color: PALETTE.secundario, lineHeight: 23, marginTop: 14, marginBottom: 15 },

@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { alPerderSesion, apiRequest, jsonBody } from '../infra/http/apiClient';
+import { alPerderSesion, apiRequest, jsonBody, cargarApiUrl } from '../infra/http/apiClient';
 import { tokenStorage } from '../security/tokenStorage';
 
 type LoginResponse = { accessToken: string; tokenType: string; expiresIn: number; username: string; roles: string[] };
@@ -35,7 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Al abrir la app: ¿quedó una sesión guardada?
-    tokenStorage.leer()
+    cargarApiUrl()
+      .then(() => tokenStorage.leer())
       .then(setToken)
       .catch(() => setToken(null)) // si el almacén nativo falla, se pide login otra vez
       .finally(() => setCargando(false));

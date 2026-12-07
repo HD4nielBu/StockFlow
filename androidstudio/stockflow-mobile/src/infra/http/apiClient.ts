@@ -1,7 +1,41 @@
+import * as SecureStore from 'expo-secure-store';
 import { tokenStorage } from '../../security/tokenStorage';
+import { normalizarUrlApi } from '../../utils/urlApi';
 
-/** URL base desde .env (EXPO_PUBLIC_API_URL). En el emulador, 10.0.2.2 es la PC anfitriona; localhost sería Android. */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8080/api';
+/** URL de fábrica desde .env (EXPO_PUBLIC_API_URL). En el emulador, 10.0.2.2 es la PC anfitriona; localhost sería Android. */
+export const API_URL_POR_DEFECTO = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8080/api';
+const CLAVE_URL = 'stockflow_api_url';
+let urlActual = API_URL_POR_DEFECTO;
+let carga: Promise<void> | null = null;
+
+/**
+ * URL vigente. En un teléfono real 10.0.2.2 no existe: el usuario escribe la IP de la PC en /diagnostico
+ * y queda guardada, así el mismo APK/IPA sirve en cualquier red sin recompilar.
+ */
+export const apiUrl = () => urlActual;
+
+/** Recupera (una sola vez) la URL que el usuario guardó. Toda petición la espera: nunca sale con la de fábrica por carrera. */
+export function cargarApiUrl(): Promise<void> {
+  carga ??= SecureStore.getItemAsync(CLAVE_URL)
+    .then((guardada) => { if (guardada) urlActual = guardada; })
+    .catch(() => undefined);
+  return carga;
+}
+
+/** Guarda la URL escrita (texto vacío = volver a la de fábrica). Devuelve la URL vigente o lanza si no es válida. */
+export async function guardarApiUrl(texto: string): Promise<string> {
+  await cargarApiUrl(); // que la lectura inicial no pise después lo que se guarda ahora
+  if (texto.trim() === '') {
+    await SecureStore.deleteItemAsync(CLAVE_URL);
+    urlActual = API_URL_POR_DEFECTO;
+    return urlActual;
+  }
+  const url = normalizarUrlApi(texto);
+  if (!url) throw new Error('URL inválida: usa http://IP-DE-LA-PC:8080 (ej. http://192.168.1.50:8080)');
+  await SecureStore.setItemAsync(CLAVE_URL, url);
+  urlActual = url;
+  return url;
+}
 
 /** El servidor RESPONDIÓ con un error (4xx/5xx) o con algo que no es JSON. */
 export class ApiError extends Error {
@@ -25,11 +59,12 @@ export function alPerderSesion(oyente: Oyente): () => void {
 /** Cliente HTTP compartido: URL base, cabeceras, Bearer (Guía 11), 10 s de espera y errores legibles. */
 export async function apiRequest<T>(ruta: string, opciones: RequestInit = {}, esperaMs = 10000): Promise<T> {
   if (!ruta.startsWith('/')) throw new Error(`La ruta debe empezar con "/": ${ruta}`);
+  await cargarApiUrl();
   const token = await tokenStorage.leer().catch(() => null);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), esperaMs);
   try {
-    const respuesta = await fetch(`${API_URL}${ruta}`, {
+    const respuesta = await fetch(`${urlActual}${ruta}`, {
       ...opciones,
       signal: controller.signal,
       headers: {
