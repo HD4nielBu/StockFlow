@@ -4,6 +4,12 @@
 name: IPA iOS (sin firmar)
 
 on:
+  # También al subir cambios de la app a la rama Hector (el botón manual solo aparece cuando el archivo está en main)
+  push:
+    branches: [Hector]
+    paths:
+      - 'androidstudio/stockflow-mobile/**'
+      - '.github/workflows/ios-ipa.yml'
   workflow_dispatch:
     inputs:
       api_url:
@@ -37,12 +43,12 @@ jobs:
 
       - name: Generar el proyecto nativo iOS
         env:
-          EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
+          EXPO_PUBLIC_API_URL: ${{ inputs.api_url || 'http://10.0.2.2:8080/api' }}
         run: npx expo prebuild -p ios --clean
 
       - name: Compilar sin firma
         env:
-          EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
+          EXPO_PUBLIC_API_URL: ${{ inputs.api_url || 'http://10.0.2.2:8080/api' }}
           NODE_ENV: production
         run: |
           set -o pipefail
