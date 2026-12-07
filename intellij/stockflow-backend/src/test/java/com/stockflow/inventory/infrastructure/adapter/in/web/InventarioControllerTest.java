@@ -5,6 +5,8 @@ import com.stockflow.inventory.domain.port.in.ConsultarInventarioUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import com.stockflow.shared.security.SecurityConfig;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -23,6 +25,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Contrato HTTP del filtro de fechas del kardex: formato ISO-8601 (con milisegundos, como envía el navegador). */
+// Guía 11: la cadena de seguridad real (con auth-required=false por defecto) también se aplica aquí
+@Import(SecurityConfig.class)
 @WebMvcTest(InventarioController.class)
 class InventarioControllerTest {
 

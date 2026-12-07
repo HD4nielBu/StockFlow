@@ -1,23 +1,16 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { PALETTE } from '../theme/palette';
+import { volver } from '../utils/navegacion';
 
-type Destino = '/' | '/categorias' | '/productos';
+type Destino = '/' | '/categorias' | '/productos' | '/remoto' | '/remoto/categorias' | '/remoto/productos';
 type Props = { destinoSiNoHayHistorial: Destino };
 
 export function ReturnButton({ destinoSiNoHayHistorial }: Props) {
   const router = useRouter();
-  function regresar() {
-    // Si se entró por un enlace externo no hay historial: replace evita quedar atrapado
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace(destinoSiNoHayHistorial);
-    }
-  }
   return (
     <Pressable
-      onPress={regresar}
+      onPress={() => volver(router, destinoSiNoHayHistorial)}
       style={styles.boton}
       accessibilityRole="button"
       accessibilityLabel="Regresar a la pantalla anterior"

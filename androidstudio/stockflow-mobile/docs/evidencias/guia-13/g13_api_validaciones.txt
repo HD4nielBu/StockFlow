@@ -1,0 +1,18 @@
+# N12: subir sin token
+{"timestamp":"2026-12-07T00:14:33.784056700Z","status":401,"error":"Unauthorized","message":"Falta el token: inicia sesión y envía Authorization: Bearer <token>","path":"/api/productos/5/foto","fieldErrors":{}} [HTTP 401]
+# FK: producto inexistente
+{"timestamp":"2026-12-07T00:14:34.125309100Z","status":404,"error":"Not Found","message":"No existe el producto con id: 999999","path":"/api/productos/999999/foto","fieldErrors":{}} [HTTP 404]
+# GIF
+{"timestamp":"2026-12-07T00:14:34.265376900Z","status":400,"error":"Bad Request","message":"Solo archivos JPEG o PNG verificables","path":"/api/productos/5/foto","fieldErrors":{}} [HTTP 400]
+# Texto renombrado a .jpg (declara image/jpeg)
+{"timestamp":"2026-12-07T00:14:34.314164600Z","status":400,"error":"Bad Request","message":"Solo archivos JPEG o PNG verificables","path":"/api/productos/5/foto","fieldErrors":{}} [HTTP 400]
+# PNG de 4.7 MB (regla de 4 MB)
+{"timestamp":"2026-12-07T00:14:34.489922700Z","status":400,"error":"Bad Request","message":"Imagen vacía o superior a 4 MB","path":"/api/productos/5/foto","fieldErrors":{}} [HTTP 400]
+# PNG de 6.3 MB (límite de Spring)
+{"timestamp":"2026-12-07T00:14:34.560366400Z","status":413,"error":"Payload Too Large","message":"El archivo supera el máximo de 5 MB","path":"/api/productos/5/foto","fieldErrors":{}} [HTTP 413]
+# Sin campo foto
+{"timestamp":"2026-12-07T00:14:34.640402800Z","status":400,"error":"Bad Request","message":"Required part 'foto' is not present.","path":"/api/productos/5/foto","fieldErrors":{}} [HTTP 400]
+# GET foto de un producto sin foto
+{"timestamp":"2026-12-07T00:14:34.712086700Z","status":404,"error":"Not Found","message":"El producto con id 5 no tiene foto","path":"/api/productos/5/foto","fieldErrors":{}} [HTTP 404]
+# Archivos en archivos-dev tras los rechazos:
+0

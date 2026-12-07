@@ -4,3 +4,6 @@ target/
 /out/
 .env
 application-local.yml
+
+# Guía 13: fotos subidas en laboratorio
+archivos-dev/

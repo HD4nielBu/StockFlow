@@ -1,0 +1,5 @@
+# Estado final
+5 productos, 0 con foto
+4 categorias
+archivos-dev: 0 archivos
+GET /api/productos sin token -> HTTP 200

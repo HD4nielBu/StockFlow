@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-06T22:41:24.560319800Z","status":404,"error":"Not Found","message":"No static resource api/no-existe.","path":"/api/no-existe","fieldErrors":{}}  [HTTP 404]

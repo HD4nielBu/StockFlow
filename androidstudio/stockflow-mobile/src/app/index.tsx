@@ -1,21 +1,25 @@
 import { Link } from 'expo-router';
 import { ScrollView, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MetricCard } from '../components/MetricCard';
-import { CATEGORIAS, PRODUCTOS } from '../data/demoData';
+import { useInventarioStats } from '../hooks/useInventarioStats';
 import { PALETTE } from '../theme/palette';
 
 /** Ruta / : menú de la aplicación. */
 export default function InicioScreen() {
+  const resumen = useInventarioStats();
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
-      <Text style={styles.etiqueta}>PROGRAMACIÓN APLICADA · GUÍA 03</Text>
+      <Text style={styles.etiqueta}>PROGRAMACIÓN APLICADA · GUÍA 11</Text>
       <Text style={styles.titulo}>StockFlow Mobile</Text>
       <Text style={styles.descripcion}>
         Navegación entre pantallas con Expo Router, React Native y TypeScript.
       </Text>
       <View style={styles.metricas}>
-        <MetricCard etiqueta="Categorías" valor={CATEGORIAS.length} />
-        <MetricCard etiqueta="Productos" valor={PRODUCTOS.length} />
+        <MetricCard etiqueta="Categorías" valor={resumen.categorias} />
+        <MetricCard etiqueta="Productos" valor={resumen.productos} />
+      </View>
+      <View style={styles.metricas}>
+        <MetricCard etiqueta="Categorías sin productos" valor={resumen.categoriasSinProductos} />
       </View>
       <Text style={styles.subtitulo}>¿Dónde quieres entrar?</Text>
       <Link href="/categorias" asChild>
@@ -30,13 +34,25 @@ export default function InicioScreen() {
           <Text style={styles.botonSub}>Consultar todos los productos de ejemplo</Text>
         </Pressable>
       </Link>
+      <Link href="/remoto" asChild>
+        <Pressable style={styles.boton} accessibilityRole="link">
+          <Text style={styles.botonTitulo}>Datos REST persistidos →</Text>
+          <Text style={styles.botonSub}>Categorías y productos guardados en PostgreSQL a través de Spring Boot</Text>
+        </Pressable>
+      </Link>
+      <Link href="/diagnostico" asChild>
+        <Pressable style={styles.boton} accessibilityRole="link">
+          <Text style={styles.botonTitulo}>Diagnóstico API →</Text>
+          <Text style={styles.botonSub}>Probar la conexión real con el backend (GET /api/health)</Text>
+        </Pressable>
+      </Link>
       <Link href="/ayuda" asChild>
         <Pressable style={styles.botonSuave} accessibilityRole="link">
           <Text style={styles.botonTitulo}>Acerca de esta guía</Text>
         </Pressable>
       </Link>
       <Text style={styles.aviso}>
-        Datos locales de ejemplo: todavía NO existe consumo de API REST.
+        Explorar categorías y productos usa datos locales en memoria; «Datos REST persistidos» usa la API.
       </Text>
     </ScrollView>
   );

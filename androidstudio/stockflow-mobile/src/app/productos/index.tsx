@@ -1,23 +1,31 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { EmptyState } from '../../components/EmptyState';
 import { ProductoNavegable } from '../../components/ProductoNavegable';
-import { CATEGORIAS, PRODUCTOS } from '../../data/demoData';
+import { useInventario } from '../../state/InventarioContext';
 import { PALETTE } from '../../theme/palette';
 
-/** Ruta /productos : catálogo local de productos. */
+/** Ruta /productos : CRUD local de productos. */
 export default function ProductosScreen() {
+  const { categorias, productos } = useInventario();
   return (
     <FlatList
-      data={PRODUCTOS}
+      data={productos}
       keyExtractor={(producto) => String(producto.id)}
       contentContainerStyle={styles.contenido}
       ListHeaderComponent={
         <View style={styles.encabezado}>
-          <Text style={styles.titulo}>Todos los productos</Text>
-          <Text style={styles.ayuda}>Toca una tarjeta para consultar su detalle.</Text>
+          <Text style={styles.titulo}>Productos LOCALES</Text>
+          <Text style={styles.ayuda}>Crear, editar, eliminar y consultar su categoría.</Text>
+          <Link href="/productos/nuevo" asChild>
+            <Pressable style={styles.boton} accessibilityRole="button">
+              <Text style={styles.botonTexto}>+ Crear producto</Text>
+            </Pressable>
+          </Link>
         </View>
       }
       renderItem={({ item }) => {
-        const categoria = CATEGORIAS.find((c) => c.id === item.categoriaId);
+        const categoria = categorias.find((c) => c.id === item.categoriaId);
         return (
           <ProductoNavegable
             producto={item}
@@ -25,8 +33,9 @@ export default function ProductosScreen() {
           />
         );
       }}
+      ListEmptyComponent={<EmptyState mensaje="No hay productos. Crea el primero." />}
       ListFooterComponent={
-        <Text style={styles.pie}>Productos locales de ejemplo.</Text>
+        <Text style={styles.pie}>Estado en memoria: todavía no se guarda en PostgreSQL.</Text>
       }
     />
   );
@@ -37,5 +46,7 @@ const styles = StyleSheet.create({
   encabezado: { marginBottom: 14 },
   titulo: { fontSize: 23, fontWeight: '800', color: PALETTE.principal },
   ayuda: { marginTop: 10, color: PALETTE.secundario, lineHeight: 21 },
+  boton: { marginTop: 13, padding: 14, backgroundColor: PALETTE.acento, borderRadius: 12 },
+  botonTexto: { color: PALETTE.superficie, fontWeight: '800', textAlign: 'center' },
   pie: { color: PALETTE.acento, textAlign: 'center', marginTop: 10 },
 });

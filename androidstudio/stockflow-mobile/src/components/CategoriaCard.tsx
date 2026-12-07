@@ -35,7 +35,7 @@ export function CategoriaCard({
         {categoria.descripcion ? ` · ${categoria.descripcion}` : ''}
       </Text>
       <Text style={styles.detalle}>
-        {cantidadProductos} producto(s) en los datos de ejemplo
+        {cantidadProductos} producto(s)
       </Text>
       <Text style={styles.accion}>
         {seleccionada ? 'Categoría seleccionada' : 'Tocar para ver sus productos'}

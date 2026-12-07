@@ -1,16 +1,19 @@
-import { Link, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../../components/EmptyState';
 import { ReturnButton } from '../../components/ReturnButton';
-import { CATEGORIAS, PRODUCTOS } from '../../data/demoData';
+import { useInventario } from '../../state/InventarioContext';
 import { PALETTE } from '../../theme/palette';
+import { volver } from '../../utils/navegacion';
 import { leerIdPositivo } from '../../utils/routeParams';
 
 /** Ruta /productos/1, /productos/2, etc. */
 export default function DetalleProductoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const { categorias, productos, dispatch } = useInventario();
   const productoId = leerIdPositivo(id);
-  const producto = PRODUCTOS.find((p) => p.id === productoId);
+  const producto = productos.find((p) => p.id === productoId);
 
   if (!producto) {
     return (
@@ -25,7 +28,22 @@ export default function DetalleProductoScreen() {
     );
   }
 
-  const categoria = CATEGORIAS.find((c) => c.id === producto.categoriaId);
+  const categoria = categorias.find((c) => c.id === producto.categoriaId);
+  const actual = producto; // TypeScript no conserva el narrowing dentro de los callbacks
+
+  function confirmarEliminar() {
+    Alert.alert('Eliminar producto', `¿Eliminar ${actual.codigo} · ${actual.nombre}?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: () => {
+          dispatch({ type: 'PRODUCTO_ELIMINAR', id: actual.id });
+          volver(router, '/productos');
+        },
+      },
+    ]);
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
@@ -35,6 +53,17 @@ export default function DetalleProductoScreen() {
       <Text style={styles.dato}>Nombre: {producto.nombre}</Text>
       <Text style={styles.dato}>Unidad de medida: {producto.unidadMedida}</Text>
       <Text style={styles.dato}>Stock mínimo por defecto: {producto.stockMinimoDefault}</Text>
+      <Text style={styles.dato}>
+        Precio referencial: {producto.precioReferencial === null ? 'sin precio' : producto.precioReferencial.toFixed(2)}
+      </Text>
+      <Link href={{ pathname: '/productos/editar/[id]', params: { id: String(producto.id) } }} asChild>
+        <Pressable style={styles.boton} accessibilityRole="button">
+          <Text style={styles.botonTexto}>Editar producto</Text>
+        </Pressable>
+      </Link>
+      <Pressable style={styles.peligro} accessibilityRole="button" onPress={confirmarEliminar}>
+        <Text style={styles.botonTexto}>Eliminar producto</Text>
+      </Pressable>
       <Text style={styles.subtitulo}>Categoría</Text>
       <Text style={styles.dato}>{categoria?.nombre ?? 'Categoría no encontrada'}</Text>
       {categoria ? (
@@ -62,5 +91,8 @@ const styles = StyleSheet.create({
   dato: { marginTop: 10, color: PALETTE.secundario, lineHeight: 23 },
   accion: { marginTop: 17, backgroundColor: PALETTE.acentoClaro, padding: 17, borderRadius: 13 },
   accionTexto: { color: PALETTE.principal, fontWeight: '700', textAlign: 'center' },
+  boton: { backgroundColor: PALETTE.acento, borderRadius: 12, padding: 14, marginTop: 20 },
+  peligro: { backgroundColor: '#B42318', borderRadius: 12, padding: 14, marginTop: 10 },
+  botonTexto: { color: PALETTE.superficie, textAlign: 'center', fontWeight: '800' },
   pie: { marginTop: 22, textAlign: 'center', lineHeight: 20, color: PALETTE.secundario },
 });

@@ -1,0 +1,2 @@
+# Otra sesión (supervisor) edita Limpieza antes de que el móvil sincronice
+{"id":2,"codigo":"CAT-LIM","nombre":"Limpieza","descripcion":"Cambiada por supervisor","activo":true} [HTTP 200]

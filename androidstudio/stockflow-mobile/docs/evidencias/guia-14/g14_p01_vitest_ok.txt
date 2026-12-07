@@ -1,0 +1,8 @@
+ RUN  v5.1.2 C:/Users/HD4ni/Documents/Proyects/StockFlow/androidstudio/stockflow-mobile
+
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  20:44:03
+   Duration  316ms (transform 66%, import 21%, tests 6%, worker 6%)
+

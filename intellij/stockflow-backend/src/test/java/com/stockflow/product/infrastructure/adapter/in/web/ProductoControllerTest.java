@@ -12,6 +12,8 @@ import com.stockflow.product.domain.port.in.RegistrarProductoUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import com.stockflow.shared.security.SecurityConfig;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -43,6 +45,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * GlobalExceptionHandler. @WebMvcTest levanta sólo Spring MVC; los casos de uso son mocks,
  * así que no hay servicio real ni base de datos.
  */
+// Guía 11: la cadena de seguridad real (con auth-required=false por defecto) también se aplica aquí
+@Import(SecurityConfig.class)
 @WebMvcTest(ProductoController.class)
 class ProductoControllerTest {
 

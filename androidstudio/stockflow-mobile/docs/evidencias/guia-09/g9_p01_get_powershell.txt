@@ -1,0 +1,10 @@
+
+id codigo  nombre               activo
+-- ------  ------               ------
+ 3 CAT-EPP Seguridad industrial   True
+ 2 CAT-LIM Limpieza               True
+ 1 CAT-OFI Material de oficina    True
+ 4 CAT-TEC TecnologA-a            True
+
+
+

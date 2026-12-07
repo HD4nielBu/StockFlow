@@ -1,0 +1,7 @@
+# Backend por defecto (STOCKFLOW_AUTH_REQUIRED sin definir = false): la web sigue sin token
+GET /api/categorias sin token -> HTTP 200
+GET /api/productos sin token -> HTTP 200
+# Preflight CORS desde el frontend web con Authorization
+HTTP/1.1 200 
+Access-Control-Allow-Origin: http://localhost:5173
+Access-Control-Allow-Headers: authorization

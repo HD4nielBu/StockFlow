@@ -1,0 +1,1 @@
+{"id":5,"codigo":"CAT-HER","nombre":"Herramientas","descripcion":null,"activo":true}

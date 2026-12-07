@@ -1,0 +1,6 @@
+== N10 (repetida paso a paso)
+categoría temporal id 8, seleccionada en el formulario (g10_n10_seleccion.png)
+DELETE externo de la categoría 8: HTTP 204
+N10 app: No se guardó | HTTP 404: No existe la categoría con id: 8 
+¿se creó PRD-TMP-001?: 0 coincidencias
+POST directo con categoriaId 999999: {"timestamp":"2026-12-06T23:21:38.382304500Z","status":404,"error":"Not Found","message":"No existe la categoría con id: 999999","path":"/api/productos","fieldErrors":{}} [HTTP 404]

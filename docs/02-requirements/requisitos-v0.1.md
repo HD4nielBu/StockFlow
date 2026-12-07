@@ -12,7 +12,7 @@ Leyenda de estado: ✅ implementado y probado · ⚠️ parcial · ❌ pendiente
 
 | ID | Requisito (ficha PA-06) | Reglas | Estado | Dónde está / qué falta |
 |---|---|---|---|---|
-| RF-01 | Autenticar usuarios y resolver permisos según el rol vigente. | — | ❌ | Tablas `usuario`, `rol`, `usuario_rol` existen (V1). Sin login ni autorización en el backend (Parte III). |
+| RF-01 | Autenticar usuarios y resolver permisos según el rol vigente. | — | ⚠️ | Autenticación: `POST /api/auth/login` (BCrypt contra `usuario`, JWT con los roles) y API protegida con `STOCKFLOW_AUTH_REQUIRED=true`; la app móvil inicia sesión (Guía 11). Falta: autorización por rol en cada endpoint y login en la web. |
 | RF-02 | Consultar listados con filtros relevantes y mensajes claros cuando no hay resultados. | — | ✅ | API: `GET /api/categorias?nombre=`, `/api/ubicaciones?tipo=`, `/api/inventario/stock?productoId=&ubicacionId=&soloBajoMinimo=`, `/api/productos/categoria/{id}`. Web: búsqueda, filtros (categoría en la URL, estado) y paginación en Categorías, Productos y Existencias, con `EmptyState` "sin resultados" distinto del error. |
 | RF-03 | Validar datos obligatorios en cliente y servidor; el backend es la autoridad final. | RN-06 | ⚠️ | Servidor: `@Valid` en todos los DTO (400), reglas en los casos de uso (404/409/422), constraints en PostgreSQL. Web: `productoValidation`, `categoriaValidation`, `ubicacionValidation` antes de enviar, y los `fieldErrors` del backend se muestran junto a cada campo. Falta el cliente móvil. |
 | RF-04 | Registrar fecha/usuario en las operaciones que cambian el estado de un proceso. | RN-02, RN-05 | 🗄️ | Columnas `usuario_id`, `ocurrido_at`, `cambiado_por`, `cambiado_at`, `created_at/updated_at`. Sin usuario autenticado en el backend todavía. |
@@ -44,7 +44,7 @@ Los quince RNF son comunes a los diez proyectos del banco. La columna "En StockF
 | ID | Área | Requisito (banco) | En StockFlow | Estado |
 |---|---|---|---|---|
 | RNF-01 | Usabilidad | Navegación consistente, mensajes de error claros, estados de carga y validaciones visibles. | Web: navegación por menú lateral y migas, estados de carga (esqueletos), error con "Reintentar", vacío, confirmación antes de borrar y errores por campo. Falta el móvil. | ⚠️ |
-| RNF-02 | Seguridad | Autenticación y autorización por roles; contraseñas nunca en texto plano; el backend valida permisos. | `usuario.password_hash` (hash, nunca texto plano). Sin login ni autorización todavía. | ❌ |
+| RNF-02 | Seguridad | Autenticación y autorización por roles; contraseñas nunca en texto plano; el backend valida permisos. | `usuario.password_hash` con BCrypt real (V4); login con JWT y 401 sin token. Falta la autorización por rol. | ⚠️ |
 | RNF-03 | Integridad | PK, FK, UNIQUE, NOT NULL, CHECK e índices; reglas críticas no dependen de la UI. | 17 tablas con constraints nombradas, triggers de histórico, índices justificados (V1, V3). | ✅ |
 | RNF-04 | Mantenibilidad | Monolito modular hexagonal; código por módulos y casos de uso. | Módulos `category`, `product`, `location`, `inventory`, `shared`; Ports IN/OUT. Ver ADR-001. | ✅ |
 | RNF-05 | Calidad | Pruebas unitarias de reglas críticas y de integración para repositorios/endpoints. | Backend: 60 pruebas (dominio, casos de uso, `@WebMvcTest` y Testcontainers con PostgreSQL). Web: 107 pruebas con Vitest y Testing Library (lógica, componentes, hooks, services, páginas y cliente HTTP). Faltan las reglas de movimientos (aún no implementadas). | ⚠️ |

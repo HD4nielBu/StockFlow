@@ -1,0 +1,1 @@
+GET /api/productos/6 tras borrar: HTTP 404

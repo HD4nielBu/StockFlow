@@ -1,0 +1,8 @@
+ ❯ tests/dominio.test.ts (14 tests | 1 failed) 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/dominio.test.ts > Relación Categoría 1:N Producto > Material de oficina tiene dos productos
+AssertionError: expected [ …(2) ] to have a length of 3 but got 2
+- Expected
++ Received
+ ❯ tests/dominio.test.ts:7:89
+      Tests  1 failed | 24 passed (25)

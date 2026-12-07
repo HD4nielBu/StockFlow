@@ -1,0 +1,5 @@
+ producto_id |   codigo    | categoria_id | categoria 
+-------------+-------------+--------------+-----------
+           6 | PRD-EPP-002 |            2 | Limpieza
+(1 row)
+

@@ -1,0 +1,8 @@
+# Ventanas A y B leen la misma categoría 5:
+{"id":5,"codigo":"CAT-HER","nombre":"Herramientas","descripcion":null,"activo":true}
+# A guarda:
+{"id":5,"codigo":"CAT-HER","nombre":"Herramientas A","descripcion":null,"activo":true} [HTTP 200]
+# B guarda con lo que leyó antes (sin saber de A):
+{"id":5,"codigo":"CAT-HER","nombre":"Herramientas B","descripcion":null,"activo":true} [HTTP 200]
+# Resultado final: gana la última, el cambio de A se pierde sin aviso
+{"id":5,"codigo":"CAT-HER","nombre":"Herramientas B","descripcion":null,"activo":true}

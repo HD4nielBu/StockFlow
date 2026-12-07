@@ -1,0 +1,4 @@
+# PostgreSQL
+2|PRD-OFI-002|5f995795-5049-4eb6-94bd-05da3fac61c0.png
+# Disco (archivos-dev)
+-rw-r--r-- 1 HD4ni 197609 939 Dec  6 20:26 5f995795-5049-4eb6-94bd-05da3fac61c0.png
