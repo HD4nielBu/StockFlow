@@ -1,0 +1,2 @@
+# Otra sesión pone el nombre Redes a CAT-OFI antes de que el móvil sincronice
+PUT /categorias/1 (supervisor) -> HTTP 200: {"id":1,"codigo":"CAT-OFI","nombre":"Redes","descripcion":"Papelería y útiles","activo":true}

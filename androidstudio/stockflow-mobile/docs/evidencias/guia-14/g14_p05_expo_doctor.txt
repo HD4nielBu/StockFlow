@@ -1,0 +1,32 @@
+Running 20 checks on your project...
+19/20 checks passed. 1 checks failed. Possible issues detected:
+Use the --verbose flag to see more details about passed checks.
+
+✖ Check that packages match versions required by installed Expo SDK
+
+⚠️ Minor version mismatches
+package                         expected  found    
+expo                            ~58.1.1   58.0.16  
+react-native-safe-area-context  ~5.11.1   5.10.1   
+
+🔧 Patch version mismatches
+package                         expected  found    
+expo-constants                  ~58.0.16  58.0.12  
+expo-linking                    ~58.0.17  58.0.13  
+expo-router                     ~58.0.34  58.0.24  
+expo-status-bar                 ~58.0.5   58.0.3   
+react-native                    0.88.1    0.88.0   
+react-native-screens            ~4.30.1   4.30.0   
+
+Changelogs:
+- expo-constants → https://github.com/expo/expo/blob/sdk-58/packages/expo-constants/CHANGELOG.md
+- expo-linking → https://github.com/expo/expo/blob/sdk-58/packages/expo-linking/CHANGELOG.md
+- expo-router → https://github.com/expo/expo/blob/sdk-58/packages/expo-router/CHANGELOG.md
+- expo-status-bar → https://github.com/expo/expo/blob/sdk-58/packages/expo-status-bar/CHANGELOG.md
+
+8 packages out of date.
+Advice:
+Use 'npx expo install --check' to review and upgrade your dependencies.
+To ignore specific packages, add them to "expo.install.exclude" in package.json. Learn more: https://expo.fyi/dependency-validation
+
+1 check failed, indicating possible issues with the project.

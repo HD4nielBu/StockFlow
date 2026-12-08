@@ -1,5 +1,7 @@
 package com.stockflow.shared.web;
 
+import com.stockflow.auth.domain.exception.CredencialesInvalidasException;
+import com.stockflow.shared.domain.exception.ArchivoInvalidoException;
 import com.stockflow.shared.domain.exception.ConflictoNegocioException;
 import com.stockflow.shared.domain.exception.RecursoNoEncontradoException;
 import com.stockflow.shared.domain.exception.ReglaNegocioException;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -57,6 +60,25 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> noEncontrado(RecursoNoEncontradoException ex,
                                                          HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    public ResponseEntity<ApiErrorResponse> credenciales(CredencialesInvalidasException ex,
+                                                         HttpServletRequest request) {
+        return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(ArchivoInvalidoException.class)
+    public ResponseEntity<ApiErrorResponse> archivoInvalido(ArchivoInvalidoException ex,
+                                                            HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, null);
+    }
+
+    /** Más que spring.servlet.multipart.max-file-size: Spring rechaza antes de llegar al controlador. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> demasiadoGrande(MaxUploadSizeExceededException ex,
+                                                            HttpServletRequest request) {
+        return build(HttpStatus.PAYLOAD_TOO_LARGE, "El archivo supera el máximo de 5 MB", request, null);
     }
 
     @ExceptionHandler(ConflictoNegocioException.class)

@@ -1,0 +1,10 @@
+# Restaurar la base a su estado inicial
+PUT /categorias/1 (supervisor) -> HTTP 200: {"id":1,"codigo":"CAT-OFI","nombre":"Material de oficina","descripcion":"Papelería y útiles","activo":true}
+PUT /categorias/2 (supervisor) -> HTTP 200: {"id":2,"codigo":"CAT-LIM","nombre":"Limpieza","descripcion":"Insumos de limpieza e higiene","activo":true}
+PUT /categorias/3 (supervisor) -> HTTP 200: {"id":3,"codigo":"CAT-EPP","nombre":"Seguridad industrial","descripcion":"Equipos de protección personal","activo":true}
+PUT /categorias/4 (supervisor) -> HTTP 200: {"id":4,"codigo":"CAT-TEC","nombre":"Tecnología","descripcion":"Consumibles y accesorios informáticos","activo":true}
+1|CAT-OFI|Material de oficina|Papelería y útiles|t
+2|CAT-LIM|Limpieza|Insumos de limpieza e higiene|t
+3|CAT-EPP|Seguridad industrial|Equipos de protección personal|t
+4|CAT-TEC|Tecnología|Consumibles y accesorios informáticos|t
+5 productos

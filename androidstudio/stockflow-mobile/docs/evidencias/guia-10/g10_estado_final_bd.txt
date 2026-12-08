@@ -1,0 +1,6 @@
+Estado final de la base:
+ categorias | productos |            cods_cat             |                                  prod_cat                                  
+------------+-----------+---------------------------------+----------------------------------------------------------------------------
+          4 |         5 | CAT-EPP CAT-LIM CAT-OFI CAT-TEC | PRD-EPP-001->3 PRD-LIM-001->2 PRD-OFI-001->1 PRD-OFI-002->1 PRD-TEC-001->4
+(1 row)
+

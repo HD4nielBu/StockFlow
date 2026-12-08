@@ -1,0 +1,19 @@
+# POS-1 crear categoría con token
+{"id":10,"codigo":"CAT-JWT","nombre":"Prueba JWT","descripcion":"temporal guia 11","activo":true} [HTTP 201]
+# NEG-1 crear SIN token
+{"timestamp":"2026-12-06T23:49:09.507580800Z","status":401,"error":"Unauthorized","message":"Falta el token: inicia sesión y envía Authorization: Bearer <token>","path":"/api/categorias","fieldErrors":{}} [HTTP 401]
+# NEG-2 (FK) producto con categoriaId inexistente
+{"timestamp":"2026-12-06T23:49:09.624130700Z","status":404,"error":"Not Found","message":"No existe la categoría con id: 999999","path":"/api/productos","fieldErrors":{}} [HTTP 404]
+# NEG-3 usuario inexistente
+{"timestamp":"2026-12-06T23:49:09.693239100Z","status":401,"error":"Unauthorized","message":"Usuario o contraseña incorrectos","path":"/api/auth/login","fieldErrors":{}} [HTTP 401]
+# NEG-4 login sin contraseña (Bean Validation)
+{"timestamp":"2026-12-06T23:49:09.746480700Z","status":400,"error":"Bad Request","message":"Datos de entrada inválidos","path":"/api/auth/login","fieldErrors":{"password":"La contraseña es obligatoria"}} [HTTP 400]
+# POS-2 eliminar la categoría temporal (id 10) con token
+[HTTP 204]
+# POS-3 cada usuario sembrado inicia sesión con su rol
+"username":"admin","roles":["ADMINISTRADOR"]
+"username":"almacen1","roles":["ENCARGADO_ALMACEN"]
+"username":"solicita1","roles":["SOLICITANTE"]
+"username":"supervisor","roles":["SUPERVISOR"]
+# Estado final de la base
+4|5|CAT-EPP,CAT-LIM,CAT-OFI,CAT-TEC

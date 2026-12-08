@@ -1,0 +1,1 @@
+{"id":6,"categoriaId":3,"codigo":"PRD-EPP-002","nombre":"Casco","descripcion":null,"unidadMedida":"UNIDAD","stockMinimoDefault":0,"precioReferencial":null,"activo":true}

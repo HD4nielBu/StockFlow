@@ -1,0 +1,609 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>StockFlow · Defensa final React Native · 25 respuestas</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.2pt; line-height: 1.42; color: #1b2733; }
+  h1 { font-size: 16pt; color: #123451; margin: 0 0 4px; }
+  h2 { font-size: 14pt; color: #123451; border-bottom: 2px solid #087F85; padding-bottom: 3px; margin: 22px 0 8px; }
+  h3 { font-size: 11.5pt; color: #087F85; margin: 14px 0 4px; }
+  .q { page-break-before: always; }
+  .num { display: inline-block; background: #123451; color: #fff; border-radius: 4px; padding: 1px 8px; font-weight: 700; margin-right: 6px; }
+  .tag { color: #53647B; font-size: 9pt; }
+  .enun { background: #EEF3F8; border-left: 4px solid #123451; padding: 6px 10px; margin: 6px 0 8px; font-style: italic; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.4pt; }
+  th, td { border: 1px solid #DCE6EE; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #123451; color: #fff; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #F1F4F7; padding: 0 3px; border-radius: 3px; }
+  .demo { background: #E8F5F3; border-left: 4px solid #087F85; padding: 6px 10px; margin: 8px 0; }
+  .concepto { background: #FFFFFF; border: 1px solid #DCE6EE; border-radius: 4px; padding: 6px 10px; margin: 6px 0; }
+  .codigo { background: #F1F4F7; border-left: 4px solid #53647B; padding: 6px 10px; margin: 8px 0; }
+  .codigo li { margin: 1px 0; }
+  .rep { background: #FFF6E8; border-left: 4px solid #B66A12; padding: 6px 10px; margin: 8px 0; }
+  .par { color: #53647B; font-size: 9pt; margin-top: 6px; }
+  ol, ul { margin: 4px 0 6px 18px; padding: 0; }
+  li { margin: 2px 0; }
+  .portada { text-align: left; margin-top: 40px; }
+  .muted { color: #53647B; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <p class="muted">UPSA · Programación Aplicada · Examen final React Native Móvil · 2026-II</p>
+  <h1>StockFlow Mobile: respuestas a las 25 preguntas de la defensa</h1>
+  <p><b>Proyecto:</b> StockFlow (PA-06), inventario de almacén. Relación 1:N <b>Categoría → Producto</b>
+  (<code>producto.categoria_id</code>). Adaptación de las guías ParkFlow360 (Cliente → Vehículo).</p>
+  <p><b>Estudiante:</b> Hector Marquez · <b>APK:</b> <code>com.stockflow.mobile</code> 1.0.0
+  (<code>dist/stockflow-1.0.0-preview.apk</code>) · <b>Stack:</b> Expo SDK 58, React Native 0.88, TypeScript,
+  Expo Router · Spring Boot 3 (Java 21, hexagonal) · PostgreSQL 16 en Docker.</p>
+</div>
+
+<h2>1. Cómo usar este documento</h2>
+<p>Cada pregunta trae, en este orden: (1) <b>Para entender el concepto</b>, en lenguaje simple; (2) la respuesta a los
+<b>7 mínimos exigibles</b> con el código real de StockFlow; (3) <b>Muéstralo en el código</b>: archivo:línea exactos para señalar
+en el IDE (los marcados <code>backend:</code> están en <code>intellij/stockflow-backend/src/main/java/com/stockflow/</code>);
+(4) la <b>demostración en el APK</b> paso a paso; (5) la respuesta a la <b>repregunta del jurado</b>; y (6) la conexión con los
+parciales anteriores. Al final hay un <b>glosario</b>. La regla de los tres exámenes es la misma: <b>definir, ubicar en el código,
+recorrer, justificar y predecir</b>. Una definición sin archivo ni demostración cuenta como incompleta.</p>
+
+<h3>Preparación antes de entrar (5 minutos)</h3>
+<ol>
+  <li><code>docker compose up -d</code> en la raíz del repositorio (PostgreSQL 16).</li>
+  <li>Backend con seguridad: en <code>intellij/stockflow-backend</code>,
+  <code>$env:STOCKFLOW_AUTH_REQUIRED="true"; mvn spring-boot:run</code>. Sin esa variable la API queda abierta y
+  las preguntas 20–21 no se pueden demostrar.</li>
+  <li>Emulador <code>StockFlow_API35</code> encendido y el APK instalado (<code>adb install -r dist/stockflow-1.0.0-preview.apk</code>).
+  <b>Metro apagado</b>: el APK no lo necesita.</li>
+  <li>Usuarios de laboratorio (contraseña <code>StockFlow2026!</code>): <code>admin</code> (ADMINISTRADOR) y
+  <code>solicita1</code> (SOLICITANTE, para el 403).</li>
+  <li>Tener abiertos: Android Studio/VS Code con <code>androidstudio/stockflow-mobile</code>, IntelliJ con el backend y
+  Swagger en <code>http://localhost:8080/swagger-ui.html</code>.</li>
+</ol>
+
+<h2>2. El examen final frente a los dos parciales</h2>
+<table>
+  <tr><th></th><th>Parcial 1</th><th>Parcial 2</th><th>Examen final</th></tr>
+  <tr><td>Tema</td><td>Backend: Spring Boot, MVC, hexagonal, JPA, PostgreSQL</td><td>Frontend web: React, TypeScript, Vite, Router, Vitest</td><td>Móvil: React Native, Expo Router, SecureStore, SQLite, cámara, APK</td></tr>
+  <tr><td>Banco</td><td>50 preguntas (16 críticas)</td><td>50 preguntas (18 críticas)</td><td>25 preguntas; <b>una</b> por ruleta</td></tr>
+  <tr><td>Forma</td><td>10–12 al azar, 0–2 puntos cada una</td><td>10–12 al azar, 0–2 puntos cada una</td><td>Teoría + 7 mínimos + demo en APK + repregunta; rúbrica de 100</td></tr>
+  <tr><td>Evidencia</td><td>IDE, Swagger/Postman, logs SQL</td><td>WebStorm, DevTools/Network</td><td><b>APK sin Metro</b> + código + backend real</td></tr>
+  <tr><td>Peso</td><td>Parcial</td><td>Parcial</td><td><b>40 %</b> de la materia; requisito previo: 15 guías + APK</td></tr>
+</table>
+<p><b>Lo que se repite</b> y conviene tener dominado porque aparece en los tres: el flujo completo cliente → HTTP →
+Spring → PostgreSQL → respuesta → render; DTO frente a entidad; 400/404/409/500 (y en el final 401/403); las tres
+capas de validación (UI, negocio, constraint); la relación 1:N con su FK; el cambio de padre por PUT; inmutabilidad y
+estado derivado; cancelación de respuestas obsoletas; pruebas por niveles. <b>Lo nuevo del final:</b> diferencias
+React Web/React Native, Expo Router y el botón Atrás de Android, SecureStore, SQLite offline, permisos nativos y el APK.
+<b>Lo que cambia de nombre:</b> CORS (web) pasa a ser la URL <code>10.0.2.2</code> (emulador); <code>import.meta.env.VITE_*</code>
+pasa a <code>process.env.EXPO_PUBLIC_*</code>; <code>npm run build</code>/<code>dist</code> pasa a <code>gradlew assembleRelease</code>/APK.</p>
+
+<h3>Mapa del proyecto móvil (para cualquier pregunta)</h3>
+<table>
+  <tr><th>Carpeta</th><th>Responsabilidad</th><th>Archivos clave</th></tr>
+  <tr><td><code>src/app/</code></td><td>Rutas de Expo Router (cada archivo = pantalla)</td><td><code>_layout.tsx</code>, <code>index.tsx</code>, <code>+not-found.tsx</code>, <code>categorias/</code>, <code>productos/</code> (locales), <code>remoto/</code> (API), <code>login.tsx</code></td></tr>
+  <tr><td><code>src/components/</code></td><td>Componentes visuales reutilizables</td><td><code>CategoriaCard</code>, <code>ProductoCard</code>, <code>CategoriaForm</code>, <code>ProductoForm</code>, <code>EmptyState</code>, <code>MetricCard</code></td></tr>
+  <tr><td><code>src/models/</code></td><td>Tipos del dominio para la UI</td><td><code>inventario.ts</code> (<code>Categoria</code>, <code>Producto</code>, <code>UnidadMedida</code>)</td></tr>
+  <tr><td><code>src/domain/</code></td><td>Reglas puras, sin React ni red</td><td><code>inventarioRules.ts</code>, <code>validaciones.ts</code></td></tr>
+  <tr><td><code>src/state/</code></td><td>Estado compartido</td><td><code>inventarioReducer.ts</code>, <code>InventarioContext.tsx</code>, <code>AuthContext.tsx</code></td></tr>
+  <tr><td><code>src/hooks/</code></td><td>Lógica de presentación reutilizable</td><td><code>useInventarioStats.ts</code></td></tr>
+  <tr><td><code>src/infra/http/</code></td><td>Acceso a la API (DTO + servicios)</td><td><code>apiClient.ts</code>, <code>categoriasApi.ts</code>, <code>productosApi.ts</code>, <code>fotosApi.ts</code></td></tr>
+  <tr><td><code>src/offline/</code>, <code>src/security/</code></td><td>SQLite y almacenamiento seguro</td><td><code>cache.ts</code>, <code>tokenStorage.ts</code></td></tr>
+  <tr><td><code>tests/</code></td><td>Pruebas unitarias (Vitest)</td><td><code>dominio.test.ts</code>, <code>validaciones.test.ts</code> (28 pruebas)</td></tr>
+</table>
+
+<!-- ============================ 01 ============================ -->
+<div class="q">
+<h2><span class="num">01</span>Entorno, herramientas y ejecución real en Android <span class="tag">G01 · G15</span></h2>
+<div class="enun">Explique el entorno de desarrollo y demuestre cómo ejecuta el proyecto en Android, diferenciando desarrollo, compilación e instalación.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Para hacer una app Android necesitas tres cosas: herramientas en la PC (Node, npm, Expo) que preparan el código, un lugar donde corre (emulador o teléfono) y una forma de entregarla. En desarrollo, Metro «sirve» el código desde la PC y Expo Go lo ejecuta; el APK, en cambio, es la app terminada y empaquetada que se instala sola, como cualquier app de la tienda.</div>
+<ol>
+  <li><b>Herramientas.</b> <b>Node.js</b> ejecuta las herramientas de JavaScript en la PC (Metro, Expo CLI, Vitest). <b>npm</b> instala dependencias según <code>package.json</code>/<code>package-lock.json</code>. <b>Expo</b> es el framework y la CLI sobre React Native (router, módulos nativos, <code>prebuild</code>). <b>React Native</b> traduce los componentes a vistas nativas de Android. <b>TypeScript</b> verifica tipos en desarrollo (<code>tsc --noEmit</code>); no existe en tiempo de ejecución. <b>Android Studio</b> es el IDE e instala el <b>Android SDK</b> (adb, build-tools, plataformas) y el <b>emulador</b> (AVD <code>StockFlow_API35</code>). <i>Generan código:</i> Metro (bundle JS), Gradle (APK), <code>expo prebuild</code> (proyecto <code>android/</code>). <i>Ejecutan:</i> el emulador/teléfono y el motor Hermes dentro de la app.</li>
+  <li><b>Estructura.</b> <code>package.json</code> (dependencias y scripts, <code>main: expo-router/entry</code>), <code>app.json</code> (nombre, <code>android.package = com.stockflow.mobile</code>, plugins), <code>eas.json</code> (perfiles APK/AAB), <code>tsconfig.json</code>; la interfaz arranca en <code>src/app/_layout.tsx</code> (raíz) e <code>src/app/index.tsx</code> (pantalla inicial).</li>
+  <li><b>Secuencia de desarrollo.</b> <code>npm ci --legacy-peer-deps</code> → <code>.env</code> desde <code>.env.example</code> → <code>npx expo start</code> (Metro sirve el bundle) → Expo Go en el emulador carga el bundle por red. <b>Metro</b> es un servidor en la PC; <b>la app Android</b> es el proceso en el dispositivo. Si Metro se apaga, Expo Go deja de recargar.</li>
+  <li><b>Diagnóstico de conectividad.</b> <code>adb devices</code> (¿hay emulador?), <code>http://localhost:8081/status</code> (¿Metro vivo?), en la app la pantalla <code>/diagnostico</code> y <code>GET /api/health</code>. Si el emulador no llega al backend: la URL debe ser <code>10.0.2.2</code>, no <code>localhost</code>.</li>
+  <li><b>Desarrollo frente a APK.</b> Expo Go es una app genérica que descarga mi JavaScript desde Metro; no es mi aplicación ni tiene mi identificador. El APK es <b>mi</b> app compilada (<code>gradlew assembleRelease</code>), con el bundle incrustado, que abre sola. Una vista web no usa SecureStore, SQLite ni cámara nativa.</li>
+  <li><b>Reproducibilidad.</b> <code>package-lock.json</code> (versiones exactas), <code>expo-doctor</code> 20/20, <code>.env.example</code>, <code>CONTROL_QA.md</code>, <code>ENTREGA_FINAL.md</code> (incluye el problema real de rutas largas en Windows) y <code>scripts/verificar_entrega.ps1</code>.</li>
+  <li><b>Mi proyecto.</b> Paquete <code>com.stockflow.mobile</code>; pantalla inicial <code>src/app/index.tsx</code> («StockFlow Mobile»); módulo principal <code>remoto/</code> (Categorías y Productos en PostgreSQL); dispositivo: emulador Pixel 7, Android 15 (API 35).</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>package.json:4</code> — entrada expo-router</li><li><code>package.json:32</code> — script de pruebas</li><li><code>app.json:29</code> — identificador Android</li><li><code>eas.json:4</code> — perfil APK</li><li><code>src/app/_layout.tsx:8</code> — raíz de la interfaz</li></ul></div>
+<div class="demo"><b>Demo:</b> (1) Abrir <code>package.json</code>, <code>app.json</code> y <code>eas.json</code> y explicar cada uno. (2) Con Metro apagado, tocar el ícono «StockFlow» en el emulador → «Datos REST persistidos» → login <code>admin</code> → lista de categorías desde PostgreSQL.</div>
+<div class="rep"><b>Repregunta: funciona en el navegador pero no abre en el emulador.</b> Aíslo por capas sin tocar archivos: (1) ¿el emulador está conectado? <code>adb devices</code>; (2) ¿Metro está vivo y la URL <code>exp://IP:8081</code> es la correcta?; (3) leo el error real con <code>adb logcat</code> / la consola de Metro (un módulo nativo que en web no existe, como SecureStore, o un error de render); (4) si abre pero no trae datos, es red: <code>10.0.2.2</code> frente a <code>localhost</code>. Cambio una sola cosa por vez y compruebo.</div>
+<p class="par">Parciales: P2-02 (npm install/dev/build) y P2-47 (build y variables por modo) → aquí <code>expo start</code> y <code>assembleRelease</code>.</p>
+</div>
+
+<!-- ============================ 02 ============================ -->
+<div class="q">
+<h2><span class="num">02</span>React Web frente a React Native y ciclo de renderizado <span class="tag">G01 · G02</span></h2>
+<div class="enun">Compare React Web y React Native y explique cómo una interacción modifica el estado y actualiza la pantalla.</div>
+<div class="concepto"><b>Para entender el concepto:</b> React Web y React Native piensan igual: la pantalla es una función del estado. Cambia solo «qué se dibuja»: en web, etiquetas HTML que pinta el navegador; en el móvil, vistas nativas de Android. Tocar algo cambia el estado, React vuelve a calcular la pantalla y actualiza solo lo que cambió.</div>
+<ol>
+  <li><b>Comparten</b> componentes, props, hooks (<code>useState</code>, <code>useEffect</code>, <code>useReducer</code>), estado y el render declarativo. <b>Cambian</b> los elementos (no hay <code>div</code> ni DOM), los estilos (<code>StyleSheet</code>, sin CSS en cascada, Flexbox en columna por defecto) y las APIs (SecureStore, SQLite, cámara en vez de <code>localStorage</code> o <code>&lt;input type=file&gt;</code>).</li>
+  <li><b>Componentes nativos:</b> <code>View</code> (contenedor, ≈ <code>div</code> pero se vuelve una vista Android), <code>Text</code> (todo texto debe ir dentro), <code>Pressable</code> (toque), <code>TextInput</code> (campo), <code>FlatList</code> (lista virtualizada). Usos reales: <code>FlatList</code> en <code>remoto/categorias/index.tsx</code>; <code>Pressable</code> en <code>CategoriaCard.tsx</code> (<code>onPress={alSeleccionar}</code>).</li>
+  <li><b>Flujo:</b> toque en «Material de oficina» → evento <code>onPress</code> → callback del padre → <code>setState</code>/<code>dispatch</code> → React vuelve a ejecutar el componente → compara el árbol nuevo con el anterior → React Native actualiza solo las vistas nativas que cambiaron.</li>
+  <li><b>Render ≠ persistencia.</b> Renderizar solo dibuja el estado en memoria. En las pantallas locales (<code>/categorias</code>) los datos viven en <code>useReducer</code> y se pierden al cerrar la app; solo lo que confirma el backend (<code>/remoto</code>) queda en PostgreSQL.</li>
+  <li><b>Props y estado:</b> en <code>CategoriaCard</code> la <code>categoria</code> y <code>alSeleccionar</code> llegan por props; en la pantalla de lista, la selección y los datos son estado (<code>useState</code> o el contexto).</li>
+  <li><b>Variable ordinaria:</b> si hago <code>lista.push(x)</code> o <code>let n = 0; n++</code>, React no se entera: no hay setter que agende un render, y además pierdo el valor en el siguiente render porque la función se vuelve a ejecutar.</li>
+  <li><b>Android:</b> pulsación táctil con área mínima de toque; el teclado virtual (los formularios van en <code>ScrollView</code> con <code>keyboardShouldPersistTaps</code> y Android redimensiona la ventana al abrirse); el botón físico Atrás que hace <code>pop</code> en el Stack de Expo Router.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/components/CategoriaCard.tsx:21</code> — Pressable → callback</li><li><code>src/app/remoto/categorias/index.tsx:30</code> — FlatList nativa</li><li><code>src/app/remoto/categorias/index.tsx:10</code> — estado que dispara el render</li></ul></div>
+<div class="demo"><b>Demo:</b> En «Explorar categorías» (local) tocar una categoría: cambia la lista de productos debajo y el contador. Abrir <code>src/app/categorias/index.tsx</code> y mostrar el estado de selección y el componente que se vuelve a renderizar.</div>
+<div class="rep"><b>Repregunta: ¿por qué una variable local no actualiza la pantalla?</b> Porque React solo vuelve a renderizar cuando un setter de estado (o un <code>dispatch</code>) cambia el valor por <b>otra referencia</b>. Una variable ordinaria se recrea en cada render y su cambio no avisa a React.</div>
+<p class="par">Parciales: P2-10/11 (flujo unidireccional, input controlado). Lo nuevo es la capa nativa.</p>
+</div>
+
+<!-- ============================ 03 ============================ -->
+<div class="q">
+<h2><span class="num">03</span>Estructura profesional y separación de responsabilidades <span class="tag">G02 · G07</span></h2>
+<div class="enun">Defienda la organización de carpetas: qué responsabilidad cumple cada capa y cómo evita mezclar interfaz, reglas y servicios.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Es como una empresa con áreas: unos atienden al cliente (pantallas), otros conocen las reglas (dominio) y otros hablan con el exterior (servicios HTTP). Si cada uno hace solo lo suyo, cambiar una parte no rompe las demás y se puede probar cada una por separado.</div>
+<ol>
+  <li><b>Árbol real:</b> ver el «Mapa del proyecto» de la página 2: <code>app/</code> (rutas), <code>components/</code>, <code>models/</code>, <code>domain/</code>, <code>state/</code>, <code>hooks/</code>, <code>infra/http/</code>, <code>offline/</code>, <code>security/</code>, <code>theme/</code>, <code>utils/</code>.</li>
+  <li><b>Responsabilidades:</b> <i>pantalla</i> <code>remoto/categorias/index.tsx</code> (coordina carga, estados y navegación); <i>componente</i> <code>CategoriaCard</code> (solo dibuja y emite <code>alSeleccionar</code>); <i>hook</i> <code>useInventarioStats</code> (deriva indicadores); <i>servicio HTTP</i> <code>categoriasApi</code> (rutas REST); <i>modelo/DTO</i> <code>Categoria</code> (UI) frente a <code>CategoriaDto</code> (contrato).</li>
+  <li><b>Caso de uso completo (borrar una categoría remota):</b> <code>remoto/categorias/[id].tsx</code> (botón y confirmación) → <code>categoriasApi.eliminar(id)</code> → <code>apiRequest</code> (URL, Bearer, errores) → backend → resultado → la pantalla muestra el error o vuelve a la lista.</li>
+  <li><b>Dependencias prohibidas:</b> la tarjeta no importa <code>categoriasApi</code> ni conoce reglas del servidor; <code>categoriasApi</code> no sabe nada de estilos ni pantallas.</li>
+  <li><b>Nueva operación</b> (p. ej. «desactivar categoría»): primero <code>categoriasApi.ts</code> (o reutilizar <code>editar</code> con <code>activo=false</code>), luego la pantalla que la invoca. No se toca <code>apiClient</code> ni los componentes visuales.</li>
+  <li><b>Beneficios:</b> las reglas de <code>domain/</code> se prueban con Vitest sin Android (28 pruebas); cambiar de entidad es copiar el patrón de <code>categoriasApi</code>/<code>productosApi</code>.</li>
+  <li><b>Acoplamiento detectado y corregido:</b> la URL base estaba repetida; se centralizó en <code>apiClient.ts</code> (<code>apiUrl()</code>: de fábrica <code>EXPO_PUBLIC_API_URL</code>, editable en Diagnóstico). Otro: las pantallas remotas aún arman el formulario de edición a mano; la mejora sería un hook <code>useCategoriaRemota(id)</code>.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/infra/http/apiClient.ts:60</code> — cliente HTTP único</li><li><code>src/infra/http/categoriasApi.ts:17</code> — servicio REST</li><li><code>src/hooks/useInventarioStats.ts:6</code> — hook de presentación</li><li><code>src/domain/inventarioRules.ts:6</code> — reglas puras</li></ul></div>
+<div class="demo"><b>Demo:</b> Abrir el explorador de archivos y recorrer «borrar categoría» por los 4 archivos. Cambio hipotético: si el endpoint pasa a <code>/api/v2/categorias</code>, el primer archivo es <code>categoriasApi.ts</code> (o la URL base en <code>.env</code>).</div>
+<div class="rep"><b>Repregunta: si cambio la librería HTTP (fetch → Axios).</b> Cambia solo <code>apiClient.ts</code>. Quedan intactos <code>categoriasApi</code>/<code>productosApi</code> (siguen llamando a <code>apiRequest</code>), las pantallas, los componentes, el dominio y las pruebas.</div>
+<p class="par">Parciales: P1-01/05 (hexagonal y regla de dependencias), P2-01/24 (apiClient → services → componentes). Es la misma idea aplicada al móvil.</p>
+</div>
+
+<!-- ============================ 04 ============================ -->
+<div class="q">
+<h2><span class="num">04</span>Props, callbacks y comunicación entre componentes <span class="tag">G02 · G05</span></h2>
+<div class="enun">Explique cómo un componente recibe datos y comunica acciones sin alterar el estado ajeno.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Las props son como los datos que el padre le pasa a un hijo para que los use, no para que los cambie. Si el hijo quiere que algo pase, «avisa» llamando a una función que el padre le dio (callback), y el padre decide. Así hay un solo dueño de cada dato.</div>
+<ol>
+  <li><b>Props</b> son los parámetros de solo lectura que el padre entrega. <code>CategoriaCard</code> declara <code>type Props = { categoria: Categoria; ...; alSeleccionar: () =&gt; void }</code>.</li>
+  <li><b>Dueño del estado:</b> la pantalla de lista y el <code>InventarioContext</code> (<code>useReducer</code>). Es quien conoce la lista completa y puede mantenerla coherente.</li>
+  <li><b>Callback:</b> <code>alSeleccionar</code> (y en formularios <code>onSubmit</code>) transmite la intención; el padre ya sabe a qué categoría pertenece la tarjeta porque la crea en el <code>map</code>/<code>renderItem</code>.</li>
+  <li><b>Secuencia:</b> toque en la tarjeta (hijo) → <code>alSeleccionar()</code> → función del padre (<code>setSeleccion(id)</code> o <code>router.push</code>) → nuevo estado → render de la lista de productos.</li>
+  <li><b>Por qué el hijo no muta:</b> las props son del padre; si la tarjeta las modificara habría dos verdades y React no re-renderizaría. Una tarjeta visual con lógica de negocio no se puede reutilizar.</li>
+  <li><b>Reutilización:</b> la misma <code>CategoriaCard</code> sirve para todas las categorías (activa/inactiva) cambiando solo props; <code>ProductoForm</code> sirve para crear y editar en local y remoto.</li>
+  <li><b>Predicción:</b> si falta una prop obligatoria o llega con otro tipo, <code>tsc</code> falla en desarrollo; si no se invoca el callback, la pulsación no hace nada (la pantalla no cambia).</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/components/CategoriaCard.tsx:6</code> — contrato de props</li><li><code>src/components/CategoriaCard.tsx:10</code> — callback hacia el padre</li><li><code>src/components/CategoriaCard.tsx:21</code> — el hijo solo avisa</li></ul></div>
+<div class="demo"><b>Demo:</b> Explorar categorías → tocar «Limpieza»: cambia la sección de productos. Mostrar <code>src/components/CategoriaCard.tsx</code> (Props) y la función del padre que responde.</div>
+<div class="rep"><b>Repregunta: una tarjeta que llama a la API para borrarse.</b> Mezcla presentación con red y negocio: la tarjeta no sabe confirmar, mostrar el 409 ni refrescar la lista del padre, que quedaría desincronizada; además ya no se puede reutilizar ni probar sin red.</div>
+<p class="par">Parciales: P2-10 y P2-15 (CRÍTICA): «ClienteTable no debe importar clienteService».</p>
+</div>
+
+<!-- ============================ 05 ============================ -->
+<div class="q">
+<h2><span class="num">05</span>useState, estado compartido y estado derivado <span class="tag">G02 · G05</span></h2>
+<div class="enun">Explique cómo administra el estado con varias entidades y mantiene sincronizadas listas, selecciones y contadores.</div>
+<div class="concepto"><b>Para entender el concepto:</b> El estado es la memoria de la pantalla. Lo importante es guardar cada dato una sola vez (la «fuente») y calcular lo demás a partir de él (los contadores, las listas filtradas). Si guardas copias, tarde o temprano dejan de coincidir.</div>
+<ol>
+  <li><code>useState</code> devuelve <code>[valor, setter]</code>; el setter agenda un render con el valor nuevo. Ejemplo: <code>const [cargando, setCargando] = useState(true)</code> en <code>remoto/categorias/index.tsx</code>.</li>
+  <li><b>Dónde vive cada dato:</b> servidor (PostgreSQL vía API, en pantallas <code>remoto/</code>); compartido local (<code>InventarioContext</code> con <code>useReducer</code>); transitorio (campos de formulario, <code>cargando</code>, <code>error</code>); sesión (<code>AuthContext</code> + SecureStore).</li>
+  <li><b>Derivados:</b> contadores del inicio (<code>useInventarioStats</code>: categorías, productos, «sin productos») y los productos de una categoría (<code>productosDe(id, productos)</code>) se calculan, no se guardan.</li>
+  <li><b>Inmutabilidad</b> en <code>inventarioReducer</code>: crear <code>[...lista, nuevo]</code>, editar con <code>map</code>, borrar con <code>filter</code>. Así cambia la referencia y React detecta el cambio; además una prueba de Vitest comprueba que el estado anterior no se toca.</li>
+  <li><b>Compartir entre pantallas:</b> Context + reducer (<code>InventarioProvider</code> en <code>_layout.tsx</code>), porque lista, detalle, edición y el inicio usan los mismos datos.</li>
+  <li><b>Bug típico:</b> guardar <code>productos</code> y <code>productosFiltrados</code> como dos estados: al borrar un producto, la lista filtrada lo seguiría mostrando.</li>
+  <li><b>Comprobación:</b> crear un producto local y ver que suben a la vez la lista, el contador del inicio y la ficha de su categoría.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/state/InventarioContext.tsx:1</code> — fuente única</li><li><code>src/hooks/useInventarioStats.ts:1</code> — contadores derivados</li><li><code>src/state/inventarioReducer.ts:23</code> — alta inmutable</li></ul></div>
+<div class="demo"><b>Demo:</b> Crear un producto en «Material de oficina» (local) y volver al inicio: el contador «Productos» pasa de 5 a 6 sin reiniciar. Mostrar <code>useInventarioStats.ts</code> (derivado con <code>useMemo</code>) y <code>inventarioReducer.ts</code> (fuente).</div>
+<div class="rep"><b>Repregunta: la lista cambió pero el contador no.</b> Reviso si el contador se guardó en un <code>useState</code> aparte (segunda verdad) en lugar de derivarse, y las dependencias del <code>useMemo</code> (<code>[categorias, productos]</code>). La fuente es el reducer; el contador debe calcularse de él.</div>
+<p class="par">Parciales: P2-17 (estado fuente y derivado) y P2-49 (dashboard derivado).</p>
+</div>
+
+<!-- ============================ 06 ============================ -->
+<div class="q">
+<h2><span class="num">06</span>Estilos móviles, adaptación de pantalla y accesibilidad <span class="tag">G02 · G13 · G14</span></h2>
+<div class="enun">Defienda el diseño de una pantalla: estilos, adaptación, interacción táctil y accesibilidad.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Una pantalla móvil es pequeña, se toca con el dedo, aparece el teclado y cambia el tamaño de letra. Diseñar bien es que nada quede cortado ni tapado, que se entienda qué está pasando (cargando, error, desactivado) y que un lector de pantalla pueda describir cada botón.</div>
+<ol>
+  <li><b>StyleSheet</b> crea objetos de estilo validados; <b>Flexbox</b> con <code>flexDirection</code> (por defecto <code>column</code> en RN), <code>alignItems</code> (eje cruzado), <code>justifyContent</code> (eje principal). Uso medidas proporcionales (<code>flex: 1</code>, porcentajes, <code>gap</code>) y fijas solo para márgenes y áreas táctiles.</li>
+  <li><b>No cortar:</b> los formularios van en <code>ScrollView</code> con <code>keyboardShouldPersistTaps="handled"</code> (<code>CategoriaForm</code>, <code>ProductoForm</code>, <code>login.tsx</code>) y Android redimensiona la ventana al abrirse el teclado (modo <code>resize</code> de Expo), así se puede desplazar hasta «Guardar»; los textos no tienen alto fijo y se ajustan con fuente grande.</li>
+  <li><b>ScrollView frente a FlatList:</b> formularios y fichas cortas en <code>ScrollView</code>; listas de registros en <code>FlatList</code> (virtualiza: solo dibuja lo visible).</li>
+  <li><b>Estados visuales:</b> botón deshabilitado mientras guarda (prop <code>ocupado</code>), <code>ActivityIndicator</code> al cargar, error en rojo con <code>accessibilityRole="alert"</code>, categoría inactiva con otro color y la etiqueta «(inactiva)», selección marcada en los selectores de radio.</li>
+  <li><b>Accesibilidad:</b> <code>accessibilityRole</code> y <code>accessibilityLabel</code> en 26 archivos (p. ej. «Ver categoría remota Material de oficina»), áreas táctiles amplias, contraste del tema (<code>#123451</code> sobre <code>#F4F7FB</code>).</li>
+  <li><b>Android:</b> el Stack maneja el botón Atrás; <code>ReturnButton</code> usa <code>volver()</code>, que hace <code>back</code> o, si no hay historial, <code>replace</code> al destino; orientación fija en vertical (<code>app.json</code>).</li>
+  <li><b>Mejora validada:</b> las etiquetas accesibles se verificaron leyendo la jerarquía con uiautomator (las pruebas automatizadas del emulador encuentran los botones por ese texto).</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/components/ProductoForm.tsx:60</code> — tocar con el teclado abierto</li><li><code>src/components/ProductoForm.tsx:128</code> — estilos</li><li><code>src/app/remoto/categorias/index.tsx:46</code> — error accesible</li><li><code>src/utils/navegacion.ts:8</code> — Atrás sin historial</li></ul></div>
+<div class="demo"><b>Demo:</b> Nuevo producto (API) → tocar «Nombre»: aparece el teclado y el formulario se desplaza; «Guardar» sigue alcanzable. Activar Ajustes → Pantalla → Tamaño de fuente grande y mostrar que el texto se reacomoda. Abrir el <code>StyleSheet</code> de <code>ProductoForm.tsx</code>.</div>
+<div class="rep"><b>Repregunta: el teclado tapa «Guardar».</b> Probaría <code>KeyboardAvoidingView</code> (<code>behavior</code> según plataforma) dentro de un <code>ScrollView</code> con <code>keyboardShouldPersistTaps="handled"</code>, para poder desplazar y tocar el botón con el teclado abierto. Lo verifico en el emulador abriendo el último campo.</div>
+<p class="par">Parciales: P2-42 (componentes UI y accesibilidad).</p>
+</div>
+
+<!-- ============================ 07 ============================ -->
+<div class="q">
+<h2><span class="num">07</span>Expo Router: rutas, Stack y navegación <span class="tag">G03</span></h2>
+<div class="enun">Explique la navegación basada en Expo Router y demuestre un recorrido de al menos tres pantallas.</div>
+<div class="concepto"><b>Para entender el concepto:</b> En Expo Router cada archivo de la carpeta app es una pantalla y su ruta es la ruta del archivo. Las pantallas se apilan como cartas: abrir una la pone encima (push) y el botón Atrás quita la de arriba (pop). Reemplazar (replace) cambia la carta de arriba sin dejar rastro.</div>
+<ol>
+  <li><code>src/app/</code> es la carpeta de rutas. <code>_layout.tsx</code> define el contenedor (un <code>Stack</code> y los proveedores <code>AuthProvider</code>/<code>InventarioProvider</code>); <code>index.tsx</code> es la ruta <code>/</code> de cada carpeta. <code>remoto/_layout.tsx</code> agrega un Stack anidado con la guarda de sesión.</li>
+  <li><b>Rutas:</b> estáticas <code>/categorias</code>, <code>/remoto/fotos</code>; dinámicas <code>/categorias/[id]</code>, <code>/remoto/productos/editar/[id]</code>. El archivo <code>src/app/remoto/categorias/[id].tsx</code> = ruta <code>/remoto/categorias/:id</code>.</li>
+  <li><b>Declarativa:</b> <code>&lt;Link href="/remoto/categorias" asChild&gt;</code> en <code>remoto/index.tsx</code>. <b>Programática:</b> <code>router.push(...)</code> al tocar una tarjeta, <code>router.replace('/remoto')</code> tras el login, <code>router.back()</code> en <code>volver()</code>.</li>
+  <li><b>Stack:</b> pila de pantallas; <code>push</code> apila y Atrás de Android hace <code>pop</code> y muestra la anterior.</li>
+  <li><b>Lista → detalle → volver:</b> la lista usa <code>useFocusEffect</code> para recargar al volver, así refleja cambios hechos en el detalle sin perder el contexto.</li>
+  <li><b>Ruta inexistente</b> (<code>/xyz</code>) → <code>+not-found.tsx</code>. <b>Ruta válida con id inexistente</b> (<code>/remoto/categorias/5</code>) → la pantalla existe y muestra «HTTP 404: No existe la categoría con id: 5».</li>
+  <li><b>Sin ciclos:</b> tras login se usa <code>replace</code> (Atrás no vuelve al login); tras logout la guarda redirige; verificado en el APK: logout → Atrás → inicio → Atrás → sale de la app.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/app/_layout.tsx:13</code> — Stack raíz</li><li><code>src/app/remoto/_layout.tsx:16</code> — guarda de sesión</li><li><code>src/app/remoto/index.tsx:31</code> — navegación declarativa</li><li><code>src/app/login.tsx:27</code> — replace tras login</li><li><code>src/app/+not-found.tsx:6</code> — ruta inexistente</li></ul></div>
+<div class="demo"><b>Demo:</b> Inicio → Datos REST → Categorías → «Material de oficina» → uno de sus productos → Atrás ×3. Mostrar <code>remoto/_layout.tsx</code> y el <code>router.push</code> de la lista.</div>
+<div class="rep"><b>Repregunta: push frente a replace.</b> <code>push</code> agrega una pantalla y Atrás vuelve a la anterior; <code>replace</code> sustituye la actual, así que Atrás la salta. Por eso el login usa <code>replace</code>: el usuario no debe volver al formulario de login con Atrás.</div>
+<p class="par">Parciales: P2-06/07 (React Router, Link/NavLink). Diferencia clave en ambos: ruta de interfaz ≠ endpoint REST.</p>
+</div>
+
+<!-- ============================ 08 ============================ -->
+<div class="q">
+<h2><span class="num">08</span>Parámetros dinámicos y rutas inválidas <span class="tag">G03 · G04</span></h2>
+<div class="enun">Explique cómo transmite y valida identificadores al navegar, y demuestre el manejo de uno inválido.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Cuando vas a la ficha de una categoría, su número viaja en la ruta (/remoto/categorias/3). Ese número llega como texto y alguien podría escribir cualquier cosa, así que primero se comprueba que sea un número válido y luego se pide al servidor; si no existe, se muestra un mensaje en lugar de romperse.</div>
+<ol>
+  <li><b>Identificador</b> = <code>categoria_id</code> en la base (<code>id</code> en el DTO); <b>segmento dinámico</b> = <code>[id]</code> en el nombre del archivo; <b>parámetro</b> = el texto que lee la pantalla.</li>
+  <li><b>Envío:</b> <code>router.push(`/remoto/categorias/${c.id}`)</code>. <b>Lectura:</b> <code>useLocalSearchParams()</code> y luego <code>leerIdPositivo(...)</code> de <code>src/utils/routeParams.ts</code>.</li>
+  <li><b>Validar antes de usar:</b> el parámetro siempre llega como texto (o arreglo) y puede venir de un deep link escrito a mano; sin validar armaríamos <code>/categorias/abc</code> o <code>NaN</code>.</li>
+  <li><b>Casos:</b> ausente o mal formado («abc», «-3») → <code>leerIdPositivo</code> devuelve nulo y la pantalla muestra «El ID de la ruta no es válido.» sin llamar a la API; entidad inexistente → la API responde 404 y se muestra su mensaje; error de servidor o red → mensaje de conexión, distinto del 404.</li>
+  <li><b>Servidor frente a objeto cargado:</b> el detalle remoto consulta por id (<code>categoriasApi.obtener</code>) para mostrar el dato vigente; reutilizar el objeto de la lista sería más rápido pero podría estar viejo.</li>
+  <li><b>Sin datos anteriores:</b> el efecto de carga depende de <code>[id]</code> y usa la bandera <code>activo</code>; al cambiar de id se descarta la respuesta del id anterior.</li>
+  <li><b>Salida:</b> mensaje claro y botón «← Volver» (<code>ReturnButton</code>).</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/utils/routeParams.ts:2</code> — validación del parámetro</li><li><code>src/app/remoto/categorias/[id].tsx:2</code> — lectura de [id]</li><li><code>src/app/remoto/categorias/[id].tsx:25</code> — descarta respuestas viejas</li></ul></div>
+<div class="demo"><b>Demo:</b> Abrir categoría 1 y luego 2 (nombres distintos). Abrir <code>stockflow://remoto/categorias/5</code> → «HTTP 404: No existe la categoría con id: 5»; <code>stockflow://remoto/categorias/abc</code> → «El ID de la ruta no es válido.» La app no se cierra (evidencia: <code>evidencias/defensa/apk_id_inexistente_404.png</code>).</div>
+<div class="rep"><b>Repregunta: id inexistente frente a la página 404 del navegador.</b> La ruta de la app sí existe (la pantalla se dibuja); lo que no existe es el <b>recurso</b> en el backend, que responde 404 con un <code>ApiErrorResponse</code>. El 404 del navegador es que la <b>ruta</b> no existe (en la app, <code>+not-found.tsx</code>).</div>
+<p class="par">Parciales: P1-16 (GET por id y 404 con <code>orElseThrow</code>), P2-26.</p>
+</div>
+
+<!-- ============================ 09 ============================ -->
+<div class="q">
+<h2><span class="num">09</span>Formularios controlados y eventos de entrada <span class="tag">G04</span></h2>
+<div class="enun">Explique un formulario de alta o edición desde escribir en TextInput hasta preparar los datos.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Un formulario controlado es aquel donde lo que ves escrito es exactamente lo que guarda el estado: cada letra que tecleas actualiza el estado y el estado vuelve a mostrarse en el campo. Al guardar, se toman esos valores, se validan y se convierten en el objeto que se envía.</div>
+<ol>
+  <li><b>Controlado:</b> el valor del campo es estado de React. En <code>ProductoForm</code>: <code>value={valor.codigo}</code> + <code>onChangeText={(t) =&gt; cambiar('codigo', t)}</code>; igual para <code>nombre</code>.</li>
+  <li><b>Tipos:</b> <code>ProductoFormValue</code> (lo que se escribe; números como <b>texto</b>: <code>stockMinimoDefault: string</code>) ≠ <code>Producto</code> (dominio) ≠ <code>ProductoNuevo</code>/DTO (lo que se envía, con números).</li>
+  <li><b>Crear o editar:</b> al crear, valores vacíos por defecto; al editar, <code>aProductoFormValue(producto)</code> convierte el registro en valores del formulario. El mismo componente recibe <code>valorInicial</code> y <code>onSubmit</code>.</li>
+  <li><b>Guardar:</b> <code>validarProducto</code> → si hay errores se muestran y se detiene; si no, <code>aProductoNuevo</code> arma el payload → <code>onSubmit</code> del padre → <code>productosApi.crear</code> → mensaje o navegación.</li>
+  <li><b>Envíos duplicados:</b> la prop <code>ocupado</code> deshabilita el botón mientras espera al servidor.</li>
+  <li><b>Limpiar o conservar:</b> al guardar con éxito se vuelve a la lista; ante un error (409, 404) el formulario <b>conserva</b> lo escrito y muestra el mensaje.</li>
+  <li><b>Texto y selector relacionado:</b> «Código» (texto) y el selector de radio de <b>categoría</b>, cargado desde <code>GET /api/categorias</code>.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/components/ProductoForm.tsx:84</code> — campo controlado</li><li><code>src/components/ProductoForm.tsx:24</code> — evita doble envío</li><li><code>src/domain/validaciones.ts:110</code> — registro → formulario</li></ul></div>
+<div class="demo"><b>Demo:</b> Nuevo producto (API): escribir el código (cada letra cambia el estado), elegir una categoría, guardar. Mostrar en <code>ProductoForm.tsx</code> el <code>onChangeText</code>, el estado y el <code>onSubmit</code>.</div>
+<div class="rep"><b>Repregunta: escribo y el texto no cambia.</b> Reviso la relación <code>value</code> ↔ <code>onChangeText</code> ↔ setter: que <code>onChangeText</code> actualice el <b>mismo</b> campo que lee <code>value</code>. Si <code>value</code> está fijo y nadie llama al setter, el campo vuelve siempre al mismo texto.</div>
+<p class="par">Parciales: P2-11 (CRÍTICA, input controlado), P2-12/13.</p>
+</div>
+
+<!-- ============================ 10 ============================ -->
+<div class="q">
+<h2><span class="num">10</span>Validación, conversión de tipos y retroalimentación <span class="tag">G04 · G06</span></h2>
+<div class="enun">Defienda las validaciones de un formulario y la conversión de tipos antes de enviar.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Todo lo que se escribe en un teclado es texto, incluso «12». Antes de enviarlo hay que revisar que tenga sentido (que no esté vacío, que sea número, que no sea negativo) y convertirlo al tipo correcto. El móvil revisa para ayudar al usuario; el servidor y la base revisan para garantizar.</div>
+<ol>
+  <li><b>Reglas</b> (<code>src/domain/validaciones.ts</code>): <i>código</i>: obligatorio, máx. 40, solo <code>A-Z 0-9 -</code>, no repetido (RN-06); <i>stock mínimo</i>: entero ≥ 0 (RN-07); <i>precio</i>: opcional, ≥ 0, máx. 2 decimales; <i>categoría</i>: debe existir y estar activa.</li>
+  <li>TextInput siempre entrega <b>string</b>, aunque el backend espere <code>number</code> o <code>null</code>.</li>
+  <li><b>Conversión segura:</b> primero se valida con expresiones regulares y luego <code>aProductoNuevo</code> hace <code>Number(stock.trim())</code> y <code>precio === '' ? null : Number(precio)</code>. Nunca se envía <code>NaN</code> ni <code>""</code>.</li>
+  <li><b>Tres capas:</b> la del móvil mejora la experiencia; el backend valida con Bean Validation (400) y reglas (409/422); PostgreSQL tiene <code>UNIQUE</code> en el código y <code>FOREIGN KEY</code> en <code>categoria_id</code> como garantía final.</li>
+  <li><b>Errores:</b> se muestran bajo cada campo al pulsar Guardar, sin borrar lo escrito; los errores del servidor se muestran con su <code>message</code> y <code>fieldErrors</code>.</li>
+  <li><b>Sin persistencia si es inválido:</b> con errores locales no se llama a la API (la base sigue con los mismos productos).</li>
+  <li><b>Dos usuarios a la vez</b> con el mismo código: ambos pasan la validación local; el primero gana y el segundo recibe 409 (servicio) o, en carrera exacta, la restricción <code>UNIQUE</code> lo rechaza.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/domain/validaciones.ts:42</code> — reglas</li><li><code>src/domain/validaciones.ts:129</code> — texto → número</li><li><code>src/domain/validaciones.ts:130</code> — vacío → null</li><li><code>tests/validaciones.test.ts:1</code> — pruebas</li></ul></div>
+<div class="demo"><b>Demo:</b> Guardar el formulario vacío (errores en código, nombre, categoría); luego stock «-1» (RN-07) y precio «1.999»; luego un caso válido. Mostrar <code>validarProducto</code> y el payload: <code>{categoriaId: 1, codigo: "PRD-OFI-003", ..., stockMinimoDefault: 5, precioReferencial: 12.5}</code>.</div>
+<div class="rep"><b>Repregunta: unicidad en el móvil frente a UNIQUE.</b> El móvil solo ve su copia de los datos y no controla a otros usuarios simultáneos; la base es la única que ve todas las transacciones y decide la carrera. La validación local solo evita un viaje inútil al servidor.</div>
+<p class="par">Parciales: P1-21/48 (tres niveles de validación), P2-12/14.</p>
+</div>
+
+<!-- ============================ 11 ============================ -->
+<div class="q">
+<h2><span class="num">11</span>CRUD local completo de la entidad principal <span class="tag">G05</span></h2>
+<div class="enun">Demuestre el CRUD local de la entidad principal con actualización correcta de la interfaz.</div>
+<div class="concepto"><b>Para entender el concepto:</b> CRUD son las cuatro operaciones básicas: crear, leer, actualizar y borrar. En el modo local todo vive en la memoria de la app: funciona rápido, pero al cerrarla se pierde. Sirve para practicar el manejo del estado antes de conectar el servidor.</div>
+<ol>
+  <li><b>Entidad principal:</b> <code>Categoria</code> (<code>id, codigo, nombre, descripcion, activo</code>); la lista vive en <code>InventarioContext</code> (<code>useReducer(inventarioReducer, initialInventarioState)</code>), sembrada desde <code>demoData.ts</code>.</li>
+  <li><b>Operaciones</b> en <code>inventarioReducer.ts</code>: CREATE <code>CATEGORIA_CREAR</code>, READ (selectores en las pantallas), UPDATE <code>CATEGORIA_EDITAR</code>, DELETE <code>CATEGORIA_ELIMINAR</code>.</li>
+  <li><b>Crear:</b> <code>validarCategoria</code> → objeto nuevo con <code>siguienteId(categorias)</code> → <code>dispatch</code> → reducer devuelve <code>{...state, categorias: [...state.categorias, nueva]}</code> → render.</li>
+  <li><b>Editar:</b> por <code>id</code>: <code>categorias.map(c =&gt; c.id === editada.id ? editada : c)</code>.</li>
+  <li><b>Eliminar:</b> confirmación → el reducer comprueba <code>puedeEliminarCategoria</code> (sin productos) → <code>filter(c =&gt; c.id !== id)</code>.</li>
+  <li><b>Memoria frente a persistencia:</b> al cerrar la app vuelven los datos de <code>demoData.ts</code>; no hay base de datos detrás.</li>
+  <li><b>Casos borde:</b> id inexistente → la pantalla dice que no existe; código o nombre repetido → <code>validarCategoria</code> lo rechaza.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/state/inventarioReducer.ts:23</code> — CREATE</li><li><code>src/state/inventarioReducer.ts:27</code> — UPDATE con map</li><li><code>src/state/inventarioReducer.ts:33</code> — DELETE con filter</li><li><code>src/data/demoData.ts:6</code> — datos en memoria</li></ul></div>
+<div class="demo"><b>Demo:</b> Explorar categorías → crear «CAT-HER Herramientas» → editarla → borrarla, mirando lista y detalle. Mostrar los tres <code>case</code> del reducer.</div>
+<div class="rep"><b>Repregunta: aparece tras Guardar, ¿se guardó?</b> No necesariamente. La evidencia es cerrar y reabrir la app: en el CRUD local desaparece (estaba en memoria). En el remoto, la prueba es recargar desde el servidor o un <code>SELECT</code> en PostgreSQL.</div>
+<p class="par">Parciales: P2-06 (CRUD de Cliente) y P2-16 (map/filter sin mutar).</p>
+</div>
+
+<!-- ============================ 12 ============================ -->
+<div class="q">
+<h2><span class="num">12</span>CRUD local de la entidad dependiente y relación 1:N <span class="tag">G06</span></h2>
+<div class="enun">Modele y demuestre la relación 1:N y el CRUD local de la entidad dependiente.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Una relación 1:N es «uno a muchos»: una categoría tiene muchos productos y cada producto pertenece a una sola categoría. El producto guarda el número de su categoría; así se pueden listar los productos de una categoría y se impide borrar una categoría que todavía tiene productos.</div>
+<ol>
+  <li><b>Padre</b> Categoria, <b>hijo</b> Producto: una categoría tiene muchos productos; cada producto pertenece a una.</li>
+  <li>El hijo guarda <code>categoriaId</code>. En memoria es una <b>referencia lógica</b> que nadie obliga; en PostgreSQL es una <code>FOREIGN KEY</code> real (<code>producto.categoria_id → categoria.categoria_id</code>).</li>
+  <li>El formulario muestra las categorías del contexto como opciones; las inactivas aparecen marcadas «(inactiva)» y no admiten productos nuevos.</li>
+  <li>Crear <code>PRODUCTO_CREAR</code>, editar <code>PRODUCTO_EDITAR</code> (por id), buscar con <code>find</code>, borrar <code>PRODUCTO_ELIMINAR</code> con <code>filter</code>: solo afectan al producto con ese id.</li>
+  <li><b>Filtro:</b> <code>productosDe(categoriaId, productos)</code> = <code>filter(p =&gt; p.categoriaId === categoriaId)</code>; «Mobiliario» no tiene productos y muestra un estado vacío (<code>EmptyState</code>).</li>
+  <li><b>Reglas:</b> el reducer no borra una categoría con productos (<code>puedeEliminarCategoria</code>) y no crea un producto con una categoría inexistente (<code>categoriaExiste</code>).</li>
+  <li><b>Cambio de padre:</b> editar el producto con otra categoría: desaparece de la primera y aparece en la segunda, porque ambas vistas derivan de la misma lista.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/domain/inventarioRules.ts:6</code> — no borrar padre con hijos</li><li><code>src/domain/inventarioRules.ts:20</code> — FK lógica</li><li><code>src/state/inventarioReducer.ts:37</code> — alta del hijo</li><li><code>src/models/inventario.ts:15</code> — referencia al padre</li></ul></div>
+<div class="demo"><b>Demo:</b> Comparar «Material de oficina» (2 productos) con «Mobiliario» (vacía). Crear un producto en «Limpieza» y verlo bajo esa categoría.</div>
+<div class="rep"><b>Repregunta: al cambiar de padre sigue apareciendo el hijo anterior.</b> Revisaría el predicado del filtro (<code>p.categoriaId === seleccion</code>), que la selección sea estado y no una copia vieja, y que la lista filtrada se derive en cada render y no esté guardada aparte.</div>
+<p class="par">Parciales: P1-28 (FK en la tabla hija), P2-33 (clienteId no es una FK en React).</p>
+</div>
+
+<!-- ============================ 13 ============================ -->
+<div class="q">
+<h2><span class="num">13</span>Inmutabilidad y sincronización entre pantallas <span class="tag">G05 · G06 · G07</span></h2>
+<div class="enun">Demuestre que una modificación se refleja de forma consistente en dos o más pantallas.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Inmutable significa no modificar el objeto original, sino crear uno nuevo con el cambio. React compara referencias: si es otro objeto, sabe que algo cambió y redibuja. Con una sola fuente de verdad, todas las pantallas que la leen se actualizan juntas.</div>
+<ol>
+  <li>En JavaScript los objetos y arreglos se comparan por <b>referencia</b>. Si muto el mismo arreglo, la referencia no cambia y React puede no re-renderizar; además otras pantallas ven el cambio sin control.</li>
+  <li><b>Patrón:</b> reemplazar con <code>map</code>/<code>filter</code>/spread (<code>inventarioReducer.ts</code>). Prueba automática: «es inmutable: devuelve un estado nuevo y no toca el anterior» (<code>tests/dominio.test.ts</code>).</li>
+  <li><b>Fuente de verdad única:</b> <code>InventarioContext</code> en el <code>_layout.tsx</code> raíz, para que lista, detalle, edición e inicio lean lo mismo.</li>
+  <li><b>Recorrido:</b> editar → <code>dispatch</code> → nuevo estado en el contexto → <code>useInventarioStats</code>/<code>productosDe</code> recalculan → todas las pantallas suscritas se re-renderizan.</li>
+  <li><b>Estrategias:</b> recarga completa (remoto: <code>useFocusEffect</code>, siempre alineada pero más lenta); actualización local (rápida, puede divergir del servidor); derivado (sin riesgo de copia vieja).</li>
+  <li><b>Respuestas viejas:</b> bandera <code>let activo = true</code> con cleanup <code>activo = false</code> en los efectos de <code>remoto/categorias/[id].tsx</code> y la edición: si el usuario cambió de registro, la respuesta anterior se ignora.</li>
+  <li><b>Caso:</b> renombrar una categoría y comprobar el nombre nuevo en la lista, el detalle y en los productos que muestran su categoría.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/state/inventarioReducer.ts:27</code> — reemplazo inmutable</li><li><code>tests/dominio.test.ts:29</code> — prueba de inmutabilidad</li><li><code>src/app/remoto/categorias/[id].tsx:32</code> — cleanup</li></ul></div>
+<div class="demo"><b>Demo:</b> Editar el nombre de «Limpieza» (local) a «Aseo» y alternar lista ↔ detalle ↔ productos. Mostrar el <code>case 'CATEGORIA_EDITAR'</code> y el selector derivado.</div>
+<div class="rep"><b>Repregunta: nombre nuevo en el detalle y viejo en la lista.</b> Hay dos copias: busco si el detalle o la lista guardan el objeto en un <code>useState</code> propio en vez de leerlo del contexto, o si alguien mutó el objeto en lugar de reemplazarlo. La corrección es leer siempre de la fuente única.</div>
+<p class="par">Parciales: P2-17/30 (estado local o refetch), P1-34 (sincronizar ambos lados de la relación).</p>
+</div>
+
+<!-- ============================ 14 ============================ -->
+<div class="q">
+<h2><span class="num">14</span>Servicios, modelos, DTO y adaptadores <span class="tag">G07</span></h2>
+<div class="enun">Defienda los contratos de datos entre React Native y Spring Boot.</div>
+<div class="concepto"><b>Para entender el concepto:</b> El móvil y el servidor se hablan con JSON, y necesitan acordar la forma de esos mensajes: eso es el contrato (DTO). La app tiene sus propios tipos para la pantalla y una capa que traduce entre ambos, así un cambio en el servidor se arregla en un solo lugar.</div>
+<ol>
+  <li><b>Capas:</b> presentación (<code>app/</code>, <code>components/</code>); lógica (<code>domain/</code>, <code>state/</code>, <code>hooks/</code>); acceso remoto (<code>infra/http/</code>).</li>
+  <li><b>Tipos:</b> <code>Categoria</code> (UI, <code>models/inventario.ts</code>) frente a <code>CategoriaDto</code> (lectura), <code>CrearCategoriaDto</code> (POST, sin <code>activo</code>: nace activa) y <code>ActualizarCategoriaDto</code> (PUT, exige <code>activo</code>) en <code>categoriasApi.ts</code>.</li>
+  <li><b>No copiar la entidad JPA:</b> tiene columnas internas (auditoría, <code>foto_archivo</code>) y relaciones que generarían ciclos; el contrato público es el DTO <code>CategoriaResponse</code>.</li>
+  <li><b>Servicio:</b> <code>categoriasApi.crear(datos)</code> → <code>apiRequest('/categorias', {method:'POST', ...jsonBody(datos)})</code>. En <code>apiClient.ts</code>: URL base (<code>apiUrl()</code>: <code>EXPO_PUBLIC_API_URL</code> o la guardada en Diagnóstico), headers (<code>Accept</code>, <code>Content-Type</code>, Bearer), <code>JSON.stringify</code>/<code>JSON.parse</code>, tiempo de espera y errores comunes.</li>
+  <li><b>Adaptador:</b> funciones como <code>aProductoNuevo</code> (formulario → DTO) concentran la traducción; si el backend cambia un nombre, se ajusta ahí.</li>
+  <li><b>Cambio de contrato</b> (p. ej. <code>nombre</code> → <code>titulo</code>): se toca el DTO y su mapeo en <code>infra/http</code>; las pantallas siguen usando el modelo de UI.</li>
+  <li><b>Tipos solo en desarrollo:</b> <code>apiRequest&lt;CategoriaDto&gt;</code> no valida el JSON real; si el backend omite un campo, TypeScript no lo detecta en ejecución.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/infra/http/categoriasApi.ts:4</code> — DTO de lectura</li><li><code>src/infra/http/categoriasApi.ts:12</code> — DTO POST</li><li><code>src/infra/http/categoriasApi.ts:14</code> — DTO PUT</li><li><code>src/models/inventario.ts:7</code> — modelo de UI</li><li><code>src/infra/http/apiClient.ts:113</code> — serialización</li></ul></div>
+<div class="demo"><b>Demo:</b> Abrir en orden <code>models/inventario.ts</code> → <code>categoriasApi.ts</code> → <code>apiClient.ts</code> → <code>remoto/categorias/index.tsx</code>. Comparar el JSON de Swagger <code>GET /api/categorias</code> con lo que muestra la lista.</div>
+<div class="rep"><b>Repregunta: el backend elimina un campo opcional.</b> La app no debe caerse: el campo llega <code>undefined</code> y la UI debe tolerarlo (p. ej. «sin descripción»). Reviso primero la capa <code>infra/http</code> (DTO y mapeo), que es la frontera con el contrato.</div>
+<p class="par">Parciales: P1-41/42 (Request/Response DTO), P2-04/05 (TypeScript no valida en runtime; no copiar la @Entity).</p>
+</div>
+
+<!-- ============================ 15 ============================ -->
+<div class="q">
+<h2><span class="num">15</span>Programación asíncrona y GET real <span class="tag">G08</span></h2>
+<div class="enun">Explique el flujo completo de un GET desde Android hasta Spring Boot y de regreso.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Pedir datos a un servidor tarda; async/await permite esperar la respuesta sin congelar la pantalla. Mientras tanto se muestra «cargando»; al llegar, se revisa si fue éxito o error y se muestra el resultado. En el emulador la PC se llama 10.0.2.2.</div>
+<ol>
+  <li><b>Promise</b> representa un resultado futuro; <code>async</code> hace que la función devuelva una Promise; <code>await</code> pausa <b>esa función</b> hasta que llega el resultado, sin bloquear la interfaz ni el resto de la app.</li>
+  <li><b>Quién y qué:</b> <code>remoto/categorias/index.tsx</code> llama <code>cargar()</code> en <code>useFocusEffect</code> → <code>categoriasApi.listar()</code> → <code>apiRequest</code> → <code>GET http://10.0.2.2:8080/api/categorias</code> con <code>Accept: application/json</code> y <code>Authorization: Bearer …</code>.</li>
+  <li><b>Respuesta:</b> se lee el texto, se hace <code>JSON.parse</code>, se revisa <code>respuesta.ok</code>/<code>status</code>; si no es 2xx se lanza <code>ApiError</code> con el mensaje del backend; si es 200 se devuelve <code>CategoriaDto[]</code> y la pantalla hace <code>setLista</code>.</li>
+  <li><b>Estados:</b> loading (<code>ActivityIndicator</code>), error (texto rojo con <code>role=alert</code>), empty («No hay categorías en la base»), success (la <code>FlatList</code>).</li>
+  <li><b>URL:</b> en el emulador <code>localhost</code> es el propio Android; <code>10.0.2.2</code> es la PC anfitriona. En un teléfono real hace falta la IP de la PC en la red.</li>
+  <li><b>Respuesta obsoleta:</b> si el usuario sale de la pantalla o cambia de id, la bandera <code>activo</code> evita aplicar un resultado viejo; el <code>AbortController</code> de <code>apiRequest</code> corta la espera a los 10 s.</li>
+  <li><b>Contraste:</b> Swagger en la PC usa <code>localhost:8080</code>; el emulador usa <code>10.0.2.2:8080</code>. Mismo endpoint, distinta red.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/app/remoto/categorias/index.tsx:27</code> — dispara el GET</li><li><code>src/infra/http/categoriasApi.ts:18</code> — servicio</li><li><code>src/infra/http/apiClient.ts:67</code> — petición</li><li><code>src/infra/http/apiClient.ts:6</code> — 10.0.2.2</li><li><code>src/app/remoto/categorias/index.tsx:60</code> — estado vacío</li></ul></div>
+<div class="demo"><b>Demo:</b> En el APK abrir Categorías (API): aparecen las 4 de PostgreSQL; comparar con Swagger. Abrir <code>apiClient.ts</code> y señalar URL, <code>await fetch</code>, la revisión de <code>status</code> y el <code>setLista</code>.</div>
+<div class="rep"><b>Repregunta: funciona en Swagger pero no en el emulador.</b> Primero la dirección: ¿la app usa <code>10.0.2.2</code> y no <code>localhost</code>? (la de fábrica viene de <code>.env</code>; en un celular real se escribe la IP de la PC en la pantalla Diagnóstico y queda guardada en SecureStore). Luego que el backend escuche en todas las interfaces y que el firewall permita el 8080; luego <code>usesCleartextTraffic</code> para <code>http</code> en el APK.</div>
+<p class="par">Parciales: P2-21 (CRÍTICA, GET React → Spring), P2-22 (<code>fetch</code> no rechaza un 404). Equivale a P2-23 (CORS) pero en el móvil el problema típico es la URL.</p>
+</div>
+
+<!-- ============================ 16 ============================ -->
+<div class="q">
+<h2><span class="num">16</span>Diagnóstico de errores de red, HTTP y asincronía <span class="tag">G08 · G14</span></h2>
+<div class="enun">Demuestre cómo diagnostica una operación que falla, distinguiendo conectividad, URL, HTTP, validación e interfaz.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Cuando algo falla hay que saber dónde: ¿no hay red?, ¿la dirección está mal?, ¿el servidor dijo que no (y por qué)? Cada caso tiene una señal distinta (sin respuesta, 404, 409, 401…) y un mensaje distinto. Nunca se muestra éxito si el servidor no confirmó.</div>
+<ol>
+  <li><b>Clasificación en <code>apiClient.ts</code>:</b> <code>fetch</code> lanza → sin conexión o URL inaccesible («No se pudo conectar…»); <code>AbortError</code> → tiempo agotado («El servidor no respondió en 10 segundos»); respuesta no JSON → 502 «Revisa la URL»; status 4xx/5xx → <code>ApiError</code> con el mensaje del servidor.</li>
+  <li><b>Códigos en StockFlow:</b> 400 código con caracteres inválidos (<code>fieldErrors</code>); 401 sin token o token vencido; 403 <code>solicita1</code> intenta borrar; 404 categoría 999999; 409 código repetido (RN-06) o borrar categoría con productos; 500 error no previsto del servidor.</li>
+  <li>Se revisa <code>respuesta.ok</code>; solo un fallo de <code>fetch</code> se presenta como «no se pudo conectar». Un 409 nunca se muestra como «sin internet».</li>
+  <li><b>try/catch/finally:</b> <code>finally { clearTimeout(timeout) }</code> en <code>apiRequest</code>; en las pantallas, <code>setCargando(false)</code>/<code>ocupado=false</code> en <code>finally</code> para no dejar el botón bloqueado.</li>
+  <li><b>Secuencia:</b> reproducir → leer el mensaje y el log (<code>console.warn</code> solo en desarrollo) → URL → payload → status → cuerpo → comparar con Swagger → corregir. Caso real: en la guía 13 el log reveló «Unsupported FormDataPart implementation».</li>
+  <li><b>Fuera de orden:</b> bandera <code>activo</code> en el cleanup del efecto; solo la respuesta de la petición vigente actualiza el estado.</li>
+  <li><b>Sin éxito falso:</b> con el 409 la lista no se modifica y el registro sigue (comprobado: la base siguió con 5 productos).</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/infra/http/apiClient.ts:104</code> — tiempo agotado</li><li><code>src/infra/http/apiClient.ts:107</code> — sin red</li><li><code>src/infra/http/apiClient.ts:82</code> — 4xx/5xx</li><li><code>src/infra/http/apiClient.ts:108</code> — limpieza</li><li><code>backend:shared/web/GlobalExceptionHandler.java:31</code> — errores del servidor</li></ul></div>
+<div class="demo"><b>Demo:</b> (a) Apagar el backend y recargar: «No se pudo conectar…». (b) Abrir <code>remoto/categorias/5</code>: 404. (c) Producto con código <code>PRD-OFI-001</code>: «HTTP 409: RN-06…». Mostrar el bloque <code>catch</code> de <code>apiClient.ts</code>.</div>
+<div class="rep"><b>Repregunta: 409 y aun así mostrar éxito.</b> El servidor rechazó la operación: si la app modifica la lista igual, muestra un dato que no existe en PostgreSQL; al recargar «desaparece» y el usuario cree que se perdió. Solo se actualiza la UI después de una respuesta 2xx.</div>
+<p class="par">Parciales: P1-20 (códigos HTTP), P2-22/29/31/32 (response.ok, finally, diagnóstico ordenado).</p>
+</div>
+
+<!-- ============================ 17 ============================ -->
+<div class="q">
+<h2><span class="num">17</span>CRUD persistente de la entidad principal <span class="tag">G09</span></h2>
+<div class="enun">Defienda el CRUD de Categoría conectado a Spring Boot y PostgreSQL con evidencia real.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Ahora el CRUD guarda de verdad: cada operación viaja al servidor Spring Boot, que la guarda en PostgreSQL. La prueba de que se guardó no es que aparezca en pantalla, sino que siga ahí al cerrar y abrir la app o al consultar la base.</div>
+<ol>
+  <li><b>Endpoints</b> (<code>CategoriaController</code>): <code>GET /api/categorias</code>, <code>GET /api/categorias/{id}</code>, <code>POST</code> (<code>CrearCategoriaRequest</code> → 201), <code>PUT /{id}</code> (<code>ActualizarCategoriaRequest</code> → 200), <code>DELETE /{id}</code> → 204.</li>
+  <li><b>POST:</b> <code>CategoriaForm</code> valida → <code>{codigo, nombre, descripcion}</code> → <code>categoriasApi.crear</code> → 201 con <code>CategoriaResponse</code> (id generado) → vuelve a la lista, que recarga.</li>
+  <li><b>Editar:</b> <code>remoto/categorias/editar/[id].tsx</code> obtiene por id, precarga y envía <code>PUT</code> con todos los campos (incluido <code>activo</code>); al volver, la lista recarga del servidor (<code>useFocusEffect</code>).</li>
+  <li><b>DELETE:</b> confirmación con <code>Alert</code>; <code>apiRequest</code> lee el texto y si está vacío no intenta <code>JSON.parse</code>, así el 204 no falla.</li>
+  <li><b>Éxito ≠ persistencia:</b> la prueba es recargar, cerrar y reabrir la app, o <code>SELECT * FROM stockflow.categoria</code>.</li>
+  <li><b>Estados:</b> carga, <code>ocupado</code> en el botón, errores 409/400 visibles sin ocultarlos.</li>
+  <li><b>Persistencia comprobada</b> en la guía 09: cerrar la app y reabrir → la categoría sigue; borrarla al final dejó la base como estaba.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/infra/http/categoriasApi.ts:20</code> — POST</li><li><code>src/infra/http/categoriasApi.ts:22</code> — PUT</li><li><code>src/infra/http/categoriasApi.ts:24</code> — DELETE</li><li><code>src/app/remoto/categorias/[id].tsx:37</code> — confirmación</li><li><code>backend:category/infrastructure/adapter/in/web/CategoriaController.java:46</code> — endpoint</li></ul></div>
+<div class="demo"><b>Demo:</b> Crear «CAT-HER Herramientas» desde el APK, editar su descripción, cerrar la app y reabrir: sigue ahí. Mostrar Swagger con el mismo dato y <code>categoriasApi.ts</code>. Al final borrarla (204).</div>
+<div class="rep"><b>Repregunta: POST devuelve 201 y no aparece la fila.</b> Reviso en orden: ¿la lista recarga al volver (<code>useFocusEffect</code>/dependencias)?; ¿navegué a la lista correcta?; ¿el estado se actualiza con <code>setLista</code> con un arreglo nuevo?; ¿hay un filtro (por activas) que la oculta?; ¿la key del <code>FlatList</code> es el <code>id</code>?</div>
+<p class="par">Parciales: P1-15/18/19 (POST, PUT, DELETE en el backend), P2-25/27/28 (las mismas en el frontend).</p>
+</div>
+
+<!-- ============================ 18 ============================ -->
+<div class="q">
+<h2><span class="num">18</span>CRUD persistente de la entidad hija y referencia 1:N <span class="tag">G10</span></h2>
+<div class="enun">Defienda las operaciones persistentes del hijo y cómo se garantiza la relación hasta PostgreSQL.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Es la relación 1:N, pero hasta la base de datos: el producto se envía con el número de su categoría, el servidor comprueba que exista y PostgreSQL tiene una llave foránea que impide productos sin categoría, aunque alguien se salte la app.</div>
+<ol>
+  <li>Padre <code>categoria</code>, hijo <code>producto</code>, referencia <code>producto.categoria_id</code> (JSON <code>categoriaId</code>).</li>
+  <li>El formulario carga las categorías de <code>GET /api/categorias</code>; el DTO de creación lleva <code>categoriaId</code>.</li>
+  <li><b>Recorrido:</b> <code>productosApi.crear</code> → <code>POST /api/productos</code> → <code>ProductoController</code> (<code>@Valid</code>) → <code>ProductoService</code> (verifica que la categoría exista y esté activa, código único) → puerto → adaptador de persistencia → <code>INSERT</code>.</li>
+  <li><b>Backend:</b> categoría inexistente → 404; inactiva → 422; código repetido → 409. <b>PostgreSQL:</b> la FK impide un producto huérfano aunque alguien salte el servicio.</li>
+  <li><b>Filtro por padre en el servidor:</b> <code>GET /api/productos/categoria/{id}</code>; la ficha de cada categoría muestra solo sus productos.</li>
+  <li><b>Padre inexistente</b> → 404 sin crear nada; <b>borrar un padre con hijos</b> → 409 (ADR-004: se desactiva, no se borra).</li>
+  <li>Tras crear y recargar, el producto sigue bajo su categoría (comprobado también con <code>SELECT</code>).</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/infra/http/productosApi.ts:16</code> — referencia enviada</li><li><code>src/infra/http/productosApi.ts:16</code> — filtro por padre</li><li><code>backend:product/application/service/ProductoService.java:46</code> — código único → 409</li></ul></div>
+<div class="demo"><b>Demo:</b> Crear «PRD-EPP-002 Casco» en Seguridad industrial; abrir esa categoría: 2 productos. Mostrar <code>categoriaId</code> en <code>productosApi.ts</code> y la llamada <code>listarPorCategoria</code>.</div>
+<div class="rep"><b>Repregunta: enviar <code>categoriaId</code> no garantiza la integridad.</b> El cliente puede mandar cualquier número o uno que otra sesión acaba de borrar. Quien garantiza es el servicio (404 si no existe) y, al final, la <code>FOREIGN KEY</code> de PostgreSQL.</div>
+<p class="par">Parciales: P1-28/29/30 (FK y lado propietario), P2-33/34 (select controlado y conversión).</p>
+</div>
+
+<!-- ============================ 19 ============================ -->
+<div class="q">
+<h2><span class="num">19</span>Cambio de pertenencia 1:N y consistencia transaccional <span class="tag">G10 · G14</span></h2>
+<div class="enun">Demuestre el cambio de un hijo de un padre a otro y cómo se valida y refleja.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Mover un producto a otra categoría es cambiar un solo dato: su categoría. Se envía el producto completo con la categoría nueva, el servidor lo valida y lo guarda, y recién entonces la app muestra el cambio. Si falla, todo queda como estaba.</div>
+<ol>
+  <li>Hijo: el producto (p. ej. «Detergente», id 3); padre actual: Limpieza (2); nuevo: Seguridad industrial (3). Cambia solo <code>categoriaId</code>.</li>
+  <li><code>remoto/productos/editar/[id].tsx</code> precarga con <code>GET /api/productos/{id}</code>; el selector marca la categoría actual; las inactivas no se aceptan como destino nuevo.</li>
+  <li><code>PUT /api/productos/{id}</code> con <code>ActualizarProductoRequest</code> completo: <code>categoriaId</code> nuevo + código, nombre, unidad, stock mínimo, precio, descripción y <code>activo</code>.</li>
+  <li><b>Confirmado frente a optimista:</b> StockFlow espera la respuesta 200 y recién entonces vuelve; no hay actualización optimista.</li>
+  <li>La ficha de Limpieza ya no lo lista y la de Seguridad sí, porque ambas consultan <code>/productos/categoria/{id}</code> al abrirse.</li>
+  <li><b>Error:</b> categoría destino borrada → 404; código repetido → 409. El formulario conserva los datos y la lista no cambia.</li>
+  <li>En el backend el cambio es una sola sentencia <code>UPDATE</code> dentro de la transacción del servicio (<code>@Transactional</code>) y la FK verifica el nuevo padre. No tiene que ver con la navegación.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/app/remoto/productos/editar/[id].tsx:35</code> — PUT con categoría nueva</li><li><code>src/infra/http/productosApi.ts:10</code> — payload completo</li><li><code>backend:product/application/service/ProductoService.java:38</code> — transacción</li></ul></div>
+<div class="demo"><b>Demo:</b> Editar un producto y pasarlo a otra categoría; abrir ambas categorías y comparar. Mostrar el payload del PUT en <code>productosApi.ts</code>. Al final, devolverlo a su categoría.</div>
+<div class="rep"><b>Repregunta: el servidor rechazó el cambio pero la UI muestra el nuevo padre.</b> La UI actualizó antes de la confirmación. Procedimiento: no aplicar cambios hasta el 2xx; en el error, recargar el producto desde el servidor (<code>GET /{id}</code>) para volver al estado real y mostrar el mensaje.</div>
+<p class="par">Parciales: P2-35 (CRÍTICA, cambiar propietario), P1-18/23 (PUT idempotente, transacción).</p>
+</div>
+
+<!-- ============================ 20 ============================ -->
+<div class="q">
+<h2><span class="num">20</span>Autenticación, JWT y almacenamiento seguro <span class="tag">G11</span></h2>
+<div class="enun">Explique la autenticación y demuestre cómo protege la sesión y las credenciales en Android.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Iniciar sesión es demostrar quién eres; a cambio el servidor te da un token (JWT), una «pulsera» con tu usuario y roles, firmada para que no se pueda falsificar y que vence a los 30 minutos. La app la guarda cifrada (SecureStore) y la muestra en cada petición.</div>
+<ol>
+  <li><b>Autenticación</b> = quién eres (login); <b>autorización</b> = qué puedes hacer (rol). Flujo: <code>login.tsx</code> → <code>AuthContext.login</code> → <code>POST /api/auth/login</code>.</li>
+  <li>Envía <code>{username, password}</code>; el backend compara con el hash <b>BCrypt</b> de la tabla <code>usuario</code> y responde <code>{accessToken, tokenType: "Bearer", expiresIn: 1800, username, roles}</code>.</li>
+  <li><b>JWT:</b> tres partes Base64 (cabecera, datos, firma HS256). La firma impide modificarlo, pero <b>no está cifrado</b>: cualquiera puede leer <code>sub</code> y <code>roles</code>. Vence a los 30 min (<code>exp</code>). Solo el servidor lo valida (<code>SecurityConfig</code>, oauth2-resource-server).</li>
+  <li><code>apiRequest</code> lee el token de SecureStore y agrega <code>Authorization: Bearer …</code>; no hay tokens ni claves en el código (el secreto del backend está en <code>STOCKFLOW_JWT_SECRET</code>).</li>
+  <li><b>SecureStore</b> (<code>security/tokenStorage.ts</code>) cifra con el Keystore de Android; AsyncStorage es texto plano legible en un dispositivo comprometido.</li>
+  <li><b>Logout:</b> <code>tokenStorage.borrar()</code> y el contexto queda sin token. <b>401</b> con token → <code>apiRequest</code> lo borra y avisa (<code>alPerderSesion</code>): la guarda lleva al login con «sesión vencida».</li>
+  <li><b>No exponer:</b> el <code>console.warn</code> de diagnóstico es solo <code>__DEV__</code> y no imprime headers; <code>.env</code> está en <code>.gitignore</code>; las credenciales del documento son solo de laboratorio.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/state/AuthContext.tsx:51</code> — POST login</li><li><code>src/security/tokenStorage.ts:8</code> — token cifrado</li><li><code>src/infra/http/apiClient.ts:59</code> — Authorization</li><li><code>src/state/AuthContext.tsx:20</code> — roles del JWT (solo mostrar)</li><li><code>backend:auth/application/service/AuthService.java:48</code> — JWT con roles</li></ul></div>
+<div class="demo"><b>Demo</b> (backend con <code>STOCKFLOW_AUTH_REQUIRED=true</code>): login <code>admin</code> → Categorías (operación protegida) → «Cerrar sesión». Mostrar <code>login.tsx</code>, <code>AuthContext.tsx</code>, <code>tokenStorage.ts</code> y la línea del Bearer en <code>apiClient.ts</code>.</div>
+<div class="rep"><b>Repregunta: ocultar una pantalla no protege el endpoint.</b> La pantalla es solo el cliente; cualquiera puede llamar a la API con curl o Postman sin usar la app. La protección real es que el backend exija y valide el token (401) y el rol (403) en cada petición.</div>
+<p class="par">Nuevo en el final (no estaba en los parciales). Relacionado con P2-09 (no guardar secretos en variables del cliente).</p>
+</div>
+
+<!-- ============================ 21 ============================ -->
+<div class="q">
+<h2><span class="num">21</span>Autorización, rutas protegidas y sesión vencida <span class="tag">G11 · G03</span></h2>
+<div class="enun">Defienda cómo decide a qué pantallas y operaciones accede cada usuario y qué pasa cuando la sesión deja de ser válida.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Saber quién eres (autenticación) no es lo mismo que qué puedes hacer (autorización). La app puede ocultar botones, pero quien decide de verdad es el servidor: sin token responde 401 («¿quién eres?») y con un rol sin permiso responde 403 («sé quién eres, pero no puedes»).</div>
+<ol>
+  <li>La app lee <code>roles</code> del token (<code>leerSesion</code> en <code>AuthContext</code>) solo para <b>mostrar</b>: «Sesión: solicita1 (SOLICITANTE)» y, si no es ADMINISTRADOR, el aviso «Tu rol solo permite CONSULTAR».</li>
+  <li><b>Guarda:</b> <code>remoto/_layout.tsx</code> hace <code>if (!token) return &lt;Redirect href="/login" /&gt;</code>; tras autenticar, <code>router.replace('/remoto')</code>.</li>
+  <li><b>Visual frente a servidor:</b> la guarda solo ordena la navegación; la decisión real la toma <code>SecurityConfig</code>: con token cualquiera consulta; <code>POST/PUT/DELETE</code> en <code>/api/categorias/**</code> y <code>/api/productos/**</code> exigen <code>hasRole("ADMINISTRADOR")</code>. Los roles del claim se convierten en <code>ROLE_*</code> con <code>JwtAuthenticationConverter</code>.</li>
+  <li><b>401</b> = no sé quién eres (sin token, alterado o vencido) → volver a iniciar sesión. <b>403</b> = sé quién eres pero tu rol no lo permite → mensaje, sin cerrar la sesión. Ambos con <code>ApiErrorResponse</code> (<code>AuthenticationEntryPoint</code> y <code>AccessDeniedHandler</code>).</li>
+  <li><b>Expiración:</b> el token dura 30 min y no hay renovación; al vencer, el primer 401 borra el token y lleva al login. El logout limpia SecureStore y el estado.</li>
+  <li><b>Sin permisos aunque conozca la URL:</b> <code>solicita1</code> con <code>DELETE /api/categorias/1</code> por API → 403 (evidencia <code>autorizacion_401_403.txt</code>); en el APK → «HTTP 403: Tu rol no permite esta operación…».</li>
+  <li><b>Atrás tras logout:</b> la guarda vuelve a evaluar sin token y redirige; comprobado en el APK: logout → login; Atrás → inicio (público); Atrás → sale de la app.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/app/remoto/_layout.tsx:16</code> — guarda</li><li><code>src/app/remoto/index.tsx:22</code> — aviso por rol</li><li><code>backend:shared/security/SecurityConfig.java:118</code> — regla 403</li><li><code>backend:shared/security/SecurityConfig.java:82</code> — respuesta 403</li><li><code>src/infra/http/apiClient.ts:85</code> — 401 → login</li><li><code>intellij/stockflow-backend/src/test/java/com/stockflow/shared/security/SecurityConfigTest.java:58</code> — prueba 403</li></ul></div>
+<div class="demo"><b>Demo:</b> (1) Sin sesión abrir <code>stockflow://remoto/categorias</code> → login. (2) Entrar como <code>solicita1</code> → aviso de rol → intentar eliminar «Limpieza» → 403. (3) Cerrar sesión y pulsar Atrás: no reaparecen datos privados. Pruebas: <code>SecurityConfigTest</code> (5, incluye 403).</div>
+<div class="rep"><b>Repregunta: botón oculto pero endpoint sin validar.</b> Queda una falla de control de acceso (escalada de privilegios, OWASP «Broken Access Control»): cualquier usuario autenticado podría borrar o modificar llamando directamente al endpoint. Por eso en StockFlow el rol lo valida el servidor.</div>
+<p class="par">Nuevo en el final. Se conecta con P1-22 (manejo centralizado de errores) y P2-48 (rutas en producción).</p>
+</div>
+
+<!-- ============================ 22 ============================ -->
+<div class="q">
+<h2><span class="num">22</span>Persistencia local, modo sin conexión y sincronización <span class="tag">G12</span></h2>
+<div class="enun">Explique la información local sin conexión y defienda una estrategia segura para sincronizar.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Sin internet la app puede seguir mostrando una copia guardada en el teléfono (SQLite) y anotar los cambios en una lista de pendientes. Al volver la red, los envía, pero antes revisa si alguien más cambió el mismo dato, para no pisar el trabajo de otro.</div>
+<ol>
+  <li><b>Niveles:</b> estado React (memoria, se pierde al cerrar); preferencias/secretos (SecureStore: el token); caché local (SQLite: <code>cached_categorias</code>); cola de cambios (SQLite: <code>pending_updates</code>); la verdad final es PostgreSQL.</li>
+  <li><b>SQLite</b> (<code>offline/cache.ts</code>) para datos estructurados y consultables; el token <b>no</b> va en SQLite sino en SecureStore.</li>
+  <li><b>Sin red:</b> consultar la copia descargada y editar categorías (queda «pendiente»); crear, borrar y fotos necesitan servidor. Mensajes: «Copia local» y «Sin conexión: los cambios quedan en la cola».</li>
+  <li><b>Evidencia de no confirmado:</b> cada pendiente se marca con su <code>estado</code> (pendiente, conflicto, error) y el contador «Tienes N cambio(s) sin sincronizar».</li>
+  <li><b>Estrategia:</b> cola en SQLite; al sincronizar (<code>sincronizarPendientes</code>), primero <code>GET</code> del registro, luego se compara con la copia base guardada (<code>base_*</code>) mediante <code>cambiosEnServidor</code>; si nadie lo cambió, <code>PUT</code>; si otra sesión lo cambió, queda <b>conflicto</b> y el usuario decide (forzar o descartar).</li>
+  <li><b>Dos dispositivos:</b> el segundo detecta que el servidor ya no coincide con su base y no sobrescribe en silencio; lista qué campos cambió el otro (p. ej. «nombre «Limpieza» → «Aseo»»).</li>
+  <li><b>Demostración</b> con modo avión (guía 12): la edición queda pendiente; sin red sigue en la cola; con red se envía.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/offline/cache.ts:29</code> — tablas SQLite</li><li><code>src/offline/cache.ts:96</code> — cola</li><li><code>src/offline/cache.ts:120</code> — sincronización</li><li><code>src/offline/cache.ts:2</code> — detección de conflicto</li></ul></div>
+<div class="demo"><b>Demo:</b> «SQLite y sincronización offline» → Descargar → modo avión → editar «Limpieza» → «Sincronizar» (sigue en cola) → quitar modo avión → «Sincronizar» → enviado. Mostrar <code>offline/cache.ts</code> y la función pura <code>cambiosEnServidor</code> (probada en Vitest).</div>
+<div class="rep"><b>Repregunta: reintentar un POST sin idempotencia.</b> Si el POST llegó y se guardó pero la respuesta se perdió, el reintento crea otro registro. Por eso la cola de StockFlow solo reintenta <b>PUT</b> (idempotente: el mismo PUT deja el mismo estado) y detecta conflictos; para altas offline haría falta una clave de idempotencia o un identificador del cliente.</div>
+<p class="par">Nuevo en el final. Se apoya en P1-18 y P2-27 (idempotencia de PUT).</p>
+</div>
+
+<!-- ============================ 23 ============================ -->
+<div class="q">
+<h2><span class="num">23</span>Permisos Android y funciones nativas <span class="tag">G13</span></h2>
+<div class="enun">Demuestre una capacidad nativa y explique sus permisos y errores.</div>
+<div class="concepto"><b>Para entender el concepto:</b> La cámara es un recurso del teléfono que el usuario debe autorizar. La app pide permiso solo cuando hace falta, explica para qué, y si el usuario dice que no, sigue funcionando y ofrece otra salida (la galería).</div>
+<ol>
+  <li><b>Función:</b> foto del producto con <code>expo-image-picker</code> (cámara y galería) y subida con <code>expo-file-system</code>; finalidad: identificar el producto en el almacén. Pantalla <code>src/app/remoto/fotos.tsx</code>.</li>
+  <li><b>Permisos:</b> solo cámara, y se pide <b>al pulsar</b> «Tomar fotografía» (<code>requestCameraPermissionsAsync</code>), no al abrir la app. La galería usa el selector de fotos del sistema, que no requiere permiso de almacenamiento.</li>
+  <li><b>Estados:</b> otorgado → abre la cámara; denegado (<code>canAskAgain</code> = true) → «Permiso de cámara denegado. Puedes usar la galería»; denegado permanentemente → «actívalo en Ajustes &gt; Apps &gt; … &gt; Permisos»; sin cámara → <code>try/catch</code> con un mensaje.</li>
+  <li><b>Llamada:</b> <code>launchCameraAsync(opciones)</code> → <code>resultado.assets[0].uri</code> → <code>setUri</code> → vista previa «LOCAL» → «Subir» → <code>fotosApi.subir</code> (multipart) → 200 con el nombre UUID.</li>
+  <li><b>Cancelación:</b> <code>if (!resultado.canceled …)</code>: si el usuario cancela no pasa nada y no se borra la foto anterior.</li>
+  <li><b>Límites:</b> <code>quality: 0.7</code> (recomprime), máximo 4 MB validado en el servidor, solo JPEG/PNG comprobado por sus bytes, nombre aleatorio (UUID), una foto por producto.</li>
+  <li><b>Frente a web:</b> en web la cámara pasa por el navegador y no existe <code>canAskAgain</code>; en el APK el diálogo es el del sistema Android y la foto queda en la caché de la app.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>src/app/remoto/fotos.tsx:31</code> — pedir permiso</li><li><code>src/app/remoto/fotos.tsx:33</code> — denegado permanente</li><li><code>src/app/remoto/fotos.tsx:41</code> — abrir cámara</li><li><code>src/app/remoto/fotos.tsx:43</code> — cancelación</li><li><code>src/infra/http/fotosApi.ts:14</code> — subida multipart</li></ul></div>
+<div class="demo"><b>Demo:</b> «Cámara y fotos» → elegir un producto → «Tomar fotografía»: diálogo de permiso → permitir → foto con la cámara emulada → «Subir» → ver la foto en la ficha del producto (descargada del servidor). Mostrar las líneas 31–43 de <code>fotos.tsx</code>.</div>
+<div class="rep"><b>Repregunta: el usuario rechaza el permiso.</b> La app muestra un mensaje y ofrece la galería; no vuelve a pedirlo en bucle: solo lo pide de nuevo si el usuario vuelve a pulsar el botón y Android aún permite preguntar. Si es permanente, explica cómo activarlo en Ajustes.</div>
+<p class="par">Nuevo en el final.</p>
+</div>
+
+<!-- ============================ 24 ============================ -->
+<div class="q">
+<h2><span class="num">24</span>Pruebas, depuración, rendimiento y calidad <span class="tag">G14</span></h2>
+<div class="enun">Defienda la estrategia de calidad y demuestre una prueba o diagnóstico relevante.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Calidad es poder demostrar que funciona y encontrar rápido lo que falla: pruebas automáticas para las reglas, verificación de tipos, pruebas en el emulador y logs para diagnosticar. Una prueba útil revisa el resultado que ve el usuario, no solo que se llamó una función.</div>
+<ol>
+  <li><b>Niveles:</b> tipos estáticos (<code>npx tsc --noEmit</code>); unitarias (Vitest: 25 en <code>tests/</code>); backend (82 con JUnit/MockMvc, incluidas seguridad y Testcontainers con PostgreSQL real); integración con la API real (scripts en <code>evidencias/</code>); funcionales en Android (manuales con capturas, <code>CONTROL_QA.md</code>).</li>
+  <li><b>Tres casos:</b> válido «acepta un formulario correcto»; error controlado «rechaza una categoría inexistente (FK)»; regla de negocio «no se elimina una categoría con productos (ADR-004)».</li>
+  <li><b>Reproducible:</b> <code>npm test</code> → «Tests 28 passed (28)»; entrada <code>demoData.ts</code>; esperado/obtenido en cada <code>expect</code>. La guía 14 rompió una expectativa a propósito: «expected [ …(2) ] to have a length of 3 but got 2».</li>
+  <li><b>Errores:</b> consola de Metro y <code>adb logcat</code>, mensajes del <code>ApiError</code>, logs del backend. No todo es culpa de React Native: el fallo real de la guía 13 fue el <code>fetch</code> del SDK 58, y el de la guía 15 fue el límite de 260 caracteres de Windows.</li>
+  <li><b>Rendimiento:</b> listas con <code>FlatList</code> (virtualiza), <code>keyExtractor</code> por id, indicadores derivados con <code>useMemo</code>. Con <code>ScrollView</code> y miles de filas se renderiza todo a la vez.</li>
+  <li><b>Accesibilidad verificable:</b> todos los botones se encuentran por su etiqueta accesible con uiautomator (la automatización de las pruebas depende de eso).</li>
+  <li><b>Build cercano a producción:</b> el APK release usa Hermes y el bundle optimizado, sin Metro: revela problemas que en desarrollo no aparecen (URL de fábrica <code>10.0.2.2</code> inútil en un celular real, arquitectura ARM faltante, <code>http</code> bloqueado sin <code>usesCleartextTraffic</code>).</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>tests/dominio.test.ts:1</code> — pruebas de dominio</li><li><code>tests/urlApi.test.ts:1</code> — prueba de URL</li><li><code>package.json:32</code> — npm test</li><li><code>src/app/remoto/categorias/index.tsx:33</code> — FlatList por id</li><li><code>scripts/verificar_entrega.ps1:11</code> — verificación integral</li></ul></div>
+<div class="demo"><b>Demo:</b> <code>npm test</code> en vivo (28/28 en menos de 1 s); cambiar <code>toHaveLength(2)</code> por 3 → falla con esperado/obtenido → restaurar. Diagnóstico: apagar el backend y mostrar el mensaje de conexión.</div>
+<div class="rep"><b>Repregunta: probar que una función fue llamada.</b> Solo prueba el cableado interno, no el resultado: la función puede llamarse con datos erróneos o el render puede no mostrar nada. Una buena prueba verifica la salida observable (el estado resultante o lo que ve el usuario).</div>
+<p class="par">Parciales: P1-49 (probar capas), P2-43/44/45 (testing por niveles, Vitest, mocks frente a integración).</p>
+</div>
+
+<!-- ============================ 25 ============================ -->
+<div class="q">
+<h2><span class="num">25</span>Generación de APK y defensa integral extremo a extremo <span class="tag">G15 · Todas</span></h2>
+<div class="enun">Demuestre que el proyecto es una aplicación Android instalable y defienda un flujo completo hasta la persistencia.</div>
+<div class="concepto"><b>Para entender el concepto:</b> Es el examen completo en una demostración: instalar la app real (APK), hacer una operación de principio a fin y explicar por dónde pasa: pantalla, validación, servicio, HTTP, Spring Boot, PostgreSQL, respuesta y pantalla actualizada.</div>
+<ol>
+  <li><b>APK:</b> <code>dist/stockflow-1.0.0-preview.apk</code> (48 MB, ARM64 para celulares + x86_64 para el emulador), <code>com.stockflow.mobile</code>, versión 1.0.0. Proceso: <code>npx expo prebuild -p android</code> + <code>gradlew assembleRelease</code> (local, en ruta corta por el límite de Windows). <b>APK</b> = instalable directo; <b>AAB</b> = para Google Play; <b>Expo Go</b> = solo desarrollo.</li>
+  <li>Se instala con <code>adb install</code> y abre con Metro apagado (comprobado en la guía 15 y otra vez tras agregar la autorización por rol).</li>
+  <li><b>Flujo (crear producto):</b> pantalla <code>remoto/productos/nuevo.tsx</code> → <code>ProductoForm</code> + <code>validarProducto</code> → <code>aProductoNuevo</code> → <code>productosApi.crear</code> → <code>apiRequest</code> (Bearer) → <code>POST /api/productos</code> → <code>ProductoController</code> → <code>ProductoService</code> → adaptador JPA → <code>INSERT</code> en PostgreSQL → 201 <code>ProductoResponse</code> → navegación → la lista recarga → render.</li>
+  <li><b>Responsabilidades:</b> el móvil valida formato, convierte tipos y muestra; el servidor decide la unicidad, la existencia de la categoría, los permisos y persiste.</li>
+  <li><b>Durante el flujo:</b> navegación Stack, formulario controlado, botón <code>ocupado</code>, mensajes 409/404/403.</li>
+  <li><b>Evidencia:</b> 28 pruebas Vitest + 82 backend; login con roles y 403; datos que siguen tras reabrir; cola offline.</li>
+  <li><b>Diagnóstico oral:</b> red → «No se pudo conectar» (backend o <code>10.0.2.2</code>); token vencido → 401 y login; payload inválido → 400 con <code>fieldErrors</code>; 409 → el mensaje RN-06 y la lista sin cambios; éxito sin refresco → revisar <code>useFocusEffect</code>, el <code>setState</code> y la key.</li>
+</ol>
+<div class="codigo"><b>Muéstralo en el código</b> (abrir el archivo y señalar la línea):<ul><li><code>app.json:29</code> — paquete</li><li><code>eas.json:4</code> — perfil APK</li><li><code>src/app/remoto/productos/nuevo.tsx:29</code> — inicio del flujo</li><li><code>src/infra/http/apiClient.ts:67</code> — HTTP</li><li><code>backend:product/application/service/ProductoService.java:39</code> — servicio</li><li><code>src/app/diagnostico.tsx:4</code> — URL en celular real</li></ul></div>
+<div class="demo"><b>Demo:</b> Mostrar el APK instalado y Metro apagado → login <code>admin</code> → crear un producto → verlo en su categoría → probar el código repetido (409) → <code>SELECT</code> en PostgreSQL o Swagger para la evidencia → borrarlo. Evidencias: <code>evidencias/guia-15/</code> y <code>evidencias/defensa/</code>.</div>
+<div class="rep"><b>Repregunta: el servidor confirma y PostgreSQL lo tiene, pero el APK no lo muestra.</b> El problema está del lado del móvil, de atrás hacia adelante: (1) ¿la pantalla vuelve a pedir los datos? (<code>useFocusEffect</code>); (2) ¿el GET devuelve el registro? (comparar con Swagger); (3) ¿el mapeo DTO → modelo lo descarta?; (4) ¿un filtro o la key lo ocultan?; (5) ¿el APK apunta a la misma base/URL que Swagger? (ver «URL efectiva» en Diagnóstico).</div>
+<p class="par">Parciales: P1-11 (CRÍTICA, recorrido completo) y P2-50 (CRÍTICA, flujo fullstack). Es la misma pregunta, ahora desde el APK.</p>
+</div>
+
+<h2>Cambios hechos al proyecto para poder responder todo</h2>
+<table>
+  <tr><th>Cambio</th><th>Por qué</th><th>Comprobación</th></tr>
+  <tr><td>Autorización por rol en <code>SecurityConfig</code>: <code>POST/PUT/DELETE</code> de categorías y productos solo ADMINISTRADOR; 403 con <code>ApiErrorResponse</code></td><td>La pregunta 21 exige demostrar 401 frente a 403 y que un usuario sin permiso no puede actuar aunque conozca la URL</td><td><code>SecurityConfigTest</code> 5/5; backend 82/82; API y APK: <code>solicita1</code> → 403</td></tr>
+  <tr><td>Aviso de rol en <code>remoto/index.tsx</code></td><td>Pregunta 21, mínimo 1: la app usa el rol para lo que muestra</td><td>APK: «Tu rol solo permite CONSULTAR»</td></tr>
+  <tr><td>Etiqueta del inicio «INVENTARIO DE ALMACÉN» (antes «GUÍA 11»)</td><td>Verificación previa del APK</td><td>APK reinstalado</td></tr>
+  <tr><td>URL del servidor editable en Diagnóstico (SecureStore) y APK con ARM64</td><td>El APK se instalará en celulares reales, donde <code>10.0.2.2</code> no existe y la CPU es ARM</td><td>APK: URL inválida rechazada; URL guardada sobrevive al reinicio; arm64-v8a + x86_64</td></tr>
+  <tr><td>APK recompilado</td><td>Incluir los cambios</td><td>BUILD SUCCESSFUL; abre sin Metro; logout + Atrás verificado</td></tr>
+</table>
+
+<div class="q"><h2 id="glosario">Glosario</h2><table><tr><th style="width:28%">Término</th><th>Significado simple</th></tr><tr><td><b>APK</b></td><td>Archivo instalable de una app Android. AAB es el formato para Google Play.</td></tr><tr><td><b>IPA</b></td><td>Archivo instalable de una app iOS; debe estar firmado para instalarse en un iPhone.</td></tr><tr><td><b>Expo</b></td><td>Framework y herramientas sobre React Native: router, módulos nativos, compilación.</td></tr><tr><td><b>Expo Go</b></td><td>App genérica para desarrollo que ejecuta tu código servido por Metro. No es tu app.</td></tr><tr><td><b>Metro</b></td><td>Servidor en la PC que empaqueta el JavaScript y lo envía a la app en desarrollo.</td></tr><tr><td><b>Hermes</b></td><td>Motor de JavaScript que va dentro del APK.</td></tr><tr><td><b>Gradle</b></td><td>Herramienta que compila el proyecto Android y genera el APK.</td></tr><tr><td><b>adb</b></td><td>Herramienta de línea de comandos para hablar con el emulador o el teléfono (instalar, ver logs).</td></tr><tr><td><b>10.0.2.2</b></td><td>Dirección con la que el emulador Android llega a la PC anfitriona.</td></tr><tr><td><b>Componente</b></td><td>Función que recibe props y devuelve lo que se dibuja.</td></tr><tr><td><b>Props</b></td><td>Datos de solo lectura que un componente padre pasa al hijo.</td></tr><tr><td><b>Callback</b></td><td>Función que el padre entrega al hijo para que este avise de un evento.</td></tr><tr><td><b>Estado (useState)</b></td><td>Memoria de un componente; cambiarla con su setter provoca un nuevo render.</td></tr><tr><td><b>useReducer</b></td><td>Estado manejado por una función que recibe el estado y una acción y devuelve el estado nuevo.</td></tr><tr><td><b>Context</b></td><td>Forma de compartir estado entre muchas pantallas sin pasar props por cada nivel.</td></tr><tr><td><b>Estado derivado</b></td><td>Valor que se calcula a partir del estado en vez de guardarse aparte.</td></tr><tr><td><b>Inmutabilidad</b></td><td>No modificar objetos existentes: crear copias con el cambio (map, filter, spread).</td></tr><tr><td><b>useEffect / useFocusEffect</b></td><td>Ejecutan código después del render / cada vez que la pantalla vuelve a estar visible.</td></tr><tr><td><b>Stack</b></td><td>Pila de pantallas: push agrega, back/pop quita, replace sustituye.</td></tr><tr><td><b>Ruta dinámica [id]</b></td><td>Archivo cuyo nombre lleva un parámetro, por ejemplo /categorias/3.</td></tr><tr><td><b>FlatList</b></td><td>Lista que solo dibuja los elementos visibles (virtualizada).</td></tr><tr><td><b>StyleSheet / Flexbox</b></td><td>Estilos en objetos JavaScript; Flexbox organiza en filas o columnas.</td></tr><tr><td><b>DTO</b></td><td>Objeto con la forma exacta del JSON que se envía o recibe de la API.</td></tr><tr><td><b>Endpoint</b></td><td>Dirección de una operación del servidor, por ejemplo POST /api/productos.</td></tr><tr><td><b>Promise / async / await</b></td><td>Resultado futuro / función que lo devuelve / esperar ese resultado sin bloquear.</td></tr><tr><td><b>AbortController</b></td><td>Permite cancelar una petición, por ejemplo al pasar el tiempo de espera.</td></tr><tr><td><b>400 / 401 / 403 / 404 / 409 / 500</b></td><td>Datos inválidos / sin sesión / sin permiso / no existe / conflicto con una regla / error del servidor.</td></tr><tr><td><b>JWT</b></td><td>Token firmado con usuario, roles y vencimiento; el servidor verifica la firma.</td></tr><tr><td><b>Bearer</b></td><td>Forma de enviar el token: cabecera Authorization: Bearer &lt;token&gt;.</td></tr><tr><td><b>BCrypt</b></td><td>Algoritmo para guardar contraseñas como hash, no en texto.</td></tr><tr><td><b>SecureStore</b></td><td>Almacén cifrado del teléfono (Keystore en Android) para el token.</td></tr><tr><td><b>SQLite</b></td><td>Base de datos local dentro del teléfono, usada para el modo sin conexión.</td></tr><tr><td><b>Llave foránea (FK)</b></td><td>Columna que apunta a otra tabla y que PostgreSQL obliga a que exista.</td></tr><tr><td><b>UNIQUE</b></td><td>Restricción de la base que impide valores repetidos (como el código).</td></tr><tr><td><b>Idempotente</b></td><td>Repetir la operación deja el mismo resultado (PUT sí, POST no).</td></tr><tr><td><b>Transacción</b></td><td>Grupo de cambios que se guarda completo o no se guarda nada.</td></tr><tr><td><b>Vitest</b></td><td>Herramienta de pruebas unitarias usada en tests/.</td></tr><tr><td><b>tsc</b></td><td>Compilador de TypeScript; con --noEmit solo revisa los tipos.</td></tr></table></div>
+</body>
+</html>

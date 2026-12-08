@@ -1,0 +1,2 @@
+# API
+{"timestamp":"2026-12-07T00:48:31.599011600Z","status":409,"error":"Conflict","message":"La categoría con id 1 tiene productos asociados y no se puede eliminar; desactívala con PUT (activo = false)","path":"/api/categorias/1","fieldErrors":{}} [HTTP 409]

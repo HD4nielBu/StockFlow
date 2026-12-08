@@ -111,6 +111,9 @@ com.stockflow
 | GET | /api/inventario/stock?productoId=&ubicacionId=&soloBajoMinimo= | filtros opcionales | List<ExistenciaResponse> | 200 / 400 / 404 |
 | GET | /api/inventario/kardex/{productoId}?pagina=&tamano= | path + paginación | PaginaResponse<MovimientoKardexResponse> | 200 / 400 / 404 / 422 |
 | GET | /swagger-ui.html · /v3/api-docs | — | Swagger UI · especificación OpenAPI | 200 |
+| POST | /api/productos/{id}/foto | multipart, campo `foto` (JPEG o PNG ≤ 4 MB) | `{filename, size, productoId}` | 200 / 400 / 404 / 413 |
+| GET | /api/productos/{id}/foto | path variable | bytes `image/jpeg` o `image/png` | 200 / 404 (producto o foto) |
+| POST | /api/auth/login | `LoginRequest {username, password}` | `LoginResponse {accessToken, tokenType, expiresIn, username, roles}` | 200 / 400 / 401 |
 
 > No existe PUT ni POST de stock a propósito: **RN-01**, el stock sólo cambiará mediante el caso de uso de
 > movimientos (Parte II). `StockJpaEntity` es `@Immutable`: Hibernate nunca genera un UPDATE sobre `stock`.
@@ -139,13 +142,52 @@ com.stockflow
   `IllegalArgumentException` (que terminaba en 500).
 - **El precio se normaliza a 2 decimales** en el dominio (`NUMERIC(12,2)`): el POST y el GET devuelven lo mismo.
 
+## Fotos de productos (Guía 13 del móvil)
+
+Una foto por producto. `POST /api/productos/{id}/foto` comprueba que el producto exista (404, sin escribir nada),
+que el archivo tenga entre 1 byte y 4 MB (400) y que sea JPEG o PNG **por sus bytes iniciales**, no por el nombre
+ni el `Content-Type` (400). Lo guarda como `<UUID>.jpg|png` en `STOCKFLOW_FILES_DIR` (por defecto `archivos-dev/`,
+ignorada por Git) y anota el nombre en `producto.foto_archivo` (migración V5). Subir otra **reemplaza** la anterior
+y borra el archivo viejo. Por encima de 5 MB Spring corta antes: 413.
+
+La columna queda fuera del agregado `Producto`: la leen y escriben `ProductoFotoService` y un adaptador JDBC, así el
+CRUD de productos y su contrato JSON no cambian. Límite: almacenamiento en carpeta local, sin antivirus, CDN ni
+retención.
+
+## Seguridad: login con JWT (Guía 11 del móvil)
+
+`POST /api/auth/login` busca el usuario **activo** en `stockflow.usuario`, compara la contraseña con **BCrypt** y
+devuelve un JWT HS256 (30 min) con `sub` = username y `roles` = códigos de `rol`. Usuario inexistente, inactivo o
+contraseña mala dan el mismo 401 («Usuario o contraseña incorrectos»): no se revela cuál falló.
+
+| Variable | Por defecto | Efecto |
+|---|---|---|
+| `STOCKFLOW_AUTH_REQUIRED` | `false` | `true`: todo exige `Authorization: Bearer <token>` salvo `/api/health`, `/api/auth/login` y Swagger; sin token o con token inválido/vencido → **401** con `ApiErrorResponse` |
+| `STOCKFLOW_JWT_SECRET` | valor de laboratorio | Clave HS256 (≥ 32 bytes). En producción, obligatoria y secreta |
+| `STOCKFLOW_JWT_EXPIRATION_MINUTES` | `30` | Vigencia del token |
+
+Queda en `false` por defecto porque el frontend web todavía no envía token. Para el móvil:
+
+```powershell
+$env:STOCKFLOW_AUTH_REQUIRED="true"; mvn spring-boot:run
+```
+
+Credenciales de **laboratorio** (migración `V4__credenciales_laboratorio.sql`, que reemplaza los hashes de ejemplo
+de la V2): `admin`, `almacen1`, `solicita1`, `supervisor`, todos con la contraseña `StockFlow2026!`.
+
+No implementado todavía: autorización por rol en cada endpoint (el rol viaja en el token, pero cualquier usuario
+autenticado puede todo), refresh token, bloqueo por intentos fallidos y HTTPS.
+
 ## Pruebas automáticas
 | Clase | Nivel | Qué protege |
 |---|---|---|
 | `ProductoTest` | Dominio | Invariantes de `Producto`: RN-07, precio (escala, negativo), código y categoría obligatorios |
 | `CategoriaServiceTest`, `ProductoServiceTest`, `UbicacionServiceTest` | Caso de uso (Ports OUT falsos) | Reglas de registrar, PUT, DELETE, unicidad, categoría inactiva, almacén central único |
 | `ProductoControllerTest` | Web (`@WebMvcTest`, casos de uso con `@MockitoBean`) | Contrato HTTP: 201 + `Location`, 400 por campo, 404, 409, 422, 204 y **500 sin filtrar detalles internos** |
-| `PersistenciaPostgresTest` | Integración (`@DataJpaTest` + **Testcontainers** con PostgreSQL 16) | Flyway V1-V3 + `validate`, `mappedBy` y LAZY del lado inverso, SQL nativo, paginación, FK → 409, triggers e índices de V3 |
+| `AuthServiceTest` | Caso de uso | Login: JWT firmado con `sub`, `roles` y vigencia; mismo error para clave mala, usuario inexistente o inactivo |
+| `ProductoFotoServiceTest` | Caso de uso (puertos falsos) | Foto: UUID, reemplazo borra la anterior, 404 sin escribir, 400 por vacío, > 4 MB o bytes que no son JPEG/PNG |
+| `SecurityConfigTest` | Web (`@WebMvcTest`, `auth-required=true`) | `/api/health` público; sin token o con token falso → 401 en formato `ApiErrorResponse` |
+| `PersistenciaPostgresTest` | Integración (`@DataJpaTest` + **Testcontainers** con PostgreSQL 16) | Flyway V1-V5 + `validate`, `mappedBy` y LAZY del lado inverso, SQL nativo, paginación, FK → 409, triggers e índices de V3 |
 
 ```bash
 mvn test

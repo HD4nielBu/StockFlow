@@ -1,0 +1,4 @@
+categoría CAT-INA id 9; PUT activo=false: HTTP 200
+POST producto en categoría inactiva: {"timestamp":"2026-12-06T23:21:51.247602300Z","status":422,"error":"Unprocessable Entity","message":"La categoría con id 9 está inactiva y no admite nuevos productos","path":"/api/productos","fieldErrors":{}} [HTTP 422]
+app: La categoría está inactiva y no admite productos nuevos.  
+DELETE CAT-INA (sin productos): HTTP 204

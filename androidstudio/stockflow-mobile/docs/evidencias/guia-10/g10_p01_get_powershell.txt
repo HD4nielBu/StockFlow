@@ -1,0 +1,11 @@
+
+id categoriaId codigo      nombre                 
+-- ----------- ------      ------                 
+ 4           3 PRD-EPP-001 Guantes de nitrilo     
+ 3           2 PRD-LIM-001 Detergente lA-quido 5L 
+ 1           1 PRD-OFI-001 Resma papel bond A4 75g
+ 2           1 PRD-OFI-002 BolA-grafo azul        
+ 5           4 PRD-TEC-001 TA3ner negro HP 85A    
+
+
+

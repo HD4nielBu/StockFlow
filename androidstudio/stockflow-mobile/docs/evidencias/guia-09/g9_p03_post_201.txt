@@ -1,0 +1,2 @@
+POST: {"id":6,"codigo":"CAT-TMP","nombre":"Temporal","descripcion":null,"activo":true} [HTTP 201]
+DELETE externo: HTTP 204

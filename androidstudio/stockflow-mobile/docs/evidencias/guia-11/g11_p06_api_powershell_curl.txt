@@ -1,0 +1,13 @@
+# P06: sin token (seguridad activada)
+HTTP 401 {"timestamp":"2026-12-06T23:38:48.164550400Z","status":401,"error":"Unauthorized","message":"Falta el token: inicia sesi�n y env�a Authorization: Bearer ","path":"/api/categorias","fieldErrors":{}}
+# /api/health sigue público
+{"status":"OK","stage":"HEXAGONAL_RELACION_1N","timestamp":"2026-12-06T23:38:48.274566700Z","project":"StockFlow - Inventario y Movimientos de Almacén (PA-06)","application":"stockflow-backend"} [HTTP 200]
+# Login incorrecto
+{"timestamp":"2026-12-06T23:38:48.803283Z","status":401,"error":"Unauthorized","message":"Usuario o contraseña incorrectos","path":"/api/auth/login","fieldErrors":{}} [HTTP 401]
+# Login correcto (admin)
+{"accessToken":"eyJhbGciOi…(recortado)","tokenType":"Bearer","expiresIn":1800,"username":"admin","roles":["ADMINISTRADOR"]}
+# Con Bearer
+[{"id":3,"codigo":"CAT-EPP","nombre":"Seguridad industrial","descripcion":"Equipos de protección personal","activo":tru
+
+# Token alterado (última letra cambiada)
+{"timestamp":"2026-12-06T23:38:50.043922700Z","status":401,"error":"Unauthorized","message":"Token inválido o vencido: vuelve a iniciar sesión","path":"/api/categorias","fieldErrors":{}} [HTTP 401]

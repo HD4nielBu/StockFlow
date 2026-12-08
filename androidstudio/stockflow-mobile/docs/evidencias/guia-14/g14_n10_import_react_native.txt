@@ -1,0 +1,5 @@
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/n10.test.ts [ tests/n10.test.ts ]
+RolldownError: Parse failure: Parse failed with 1 error:
+ Test Files  1 failed (1)
+      Tests  no tests

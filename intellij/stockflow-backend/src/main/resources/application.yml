@@ -19,11 +19,28 @@ spring:
         default_schema: stockflow
         format_sql: true
     open-in-view: false
+  servlet:
+    multipart:
+      # Guía 13: la regla de negocio es 4 MB (400); por encima de 5 MB Spring corta antes (413)
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   port: 8080
+  tomcat:
+    # Leer el cuerpo de una subida rechazada (hasta 20 MB) para poder responder 413 en vez de cortar la conexión
+    max-swallow-size: 20MB
 
 stockflow:
+  files:
+    # Carpeta de las fotos de productos (Guía 13). Ignorada por Git.
+    dir: ${STOCKFLOW_FILES_DIR:archivos-dev}
+  security:
+    # false: API abierta (frontend web actual). true: todo exige Bearer salvo /api/health y /api/auth/login.
+    auth-required: ${STOCKFLOW_AUTH_REQUIRED:false}
+    # HS256 exige >= 32 bytes. El valor por defecto es SOLO de laboratorio: en producción, variable de entorno.
+    jwt-secret: ${STOCKFLOW_JWT_SECRET:solo-laboratorio-cambiar-en-produccion-stockflow-2026}
+    jwt-expiration-minutes: ${STOCKFLOW_JWT_EXPIRATION_MINUTES:30}
   cors:
     # Lista separada por comas. En producción: el dominio real del frontend.
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

@@ -1,0 +1,11 @@
+
+
+stage       : HEXAGONAL_RELACION_1N
+timestamp   : 2026-12-06T22:41:24.418664Z
+project     : StockFlow - Inventario y Movimientos de AlmacAcn (PA-06)
+application : stockflow-backend
+status      : OK
+
+
+
+
